@@ -62,6 +62,8 @@ export type SheetContentProps = {
   hideClose?: boolean;
   /** Swipe-to-dismiss gesture on the bottom sheet (phones only, by design). */
   swipeToDismiss?: boolean;
+  /** The grab handle. Hidden when the same component is a centred dialog. */
+  hideHandle?: boolean;
 };
 
 /**
@@ -77,6 +79,7 @@ export function SheetContent({
   description,
   hideClose,
   swipeToDismiss = true,
+  hideHandle = false,
 }: SheetContentProps) {
   const reduceMotion = useReducedMotion();
   const { close } = useContext(SheetContext);
@@ -111,7 +114,7 @@ export function SheetContent({
             reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }
           }
         >
-          {side === "bottom" ? (
+          {side === "bottom" && !hideHandle ? (
             <div
               aria-hidden="true"
               className="flex h-6 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"

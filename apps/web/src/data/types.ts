@@ -134,6 +134,8 @@ export interface NotificationsRepo {
 }
 
 export interface Repositories {
+  auth: AuthRepo;
+  onboarding: OnboardingRepo;
   geo: GeoRepo;
   professionals: ProfessionalsRepo;
   stores: StoresRepo;
@@ -151,4 +153,97 @@ export interface Repositories {
   requests: RequestsRepo;
   conversations: ConversationsRepo;
   notifications: NotificationsRepo;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Auth and onboarding                                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * How somebody proved who they are. `phone` and `email` both end in a code;
+ * `google` returns straight from the provider.
+ */
+import type {
+  AccountResolution,
+  AuthChallenge,
+  AuthSession,
+  BankOption,
+  ClaimablePlace,
+  DeviceSession,
+  OnboardingDraft,
+  OnboardingRole,
+  PasskeySummary,
+  SignUpProfile,
+} from "@proximart/shared";
+
+export type {
+  AccountResolution,
+  AuthAccount,
+  AuthChallenge,
+  AuthFailureCode,
+  AuthMethod,
+  AuthPurpose,
+  AuthSession,
+  BankOption,
+  ClaimablePlace,
+  DeviceSession,
+  OnboardingDraft,
+  OnboardingRole,
+  PasskeySummary,
+  SignUpProfile,
+  UseCase,
+} from "@proximart/shared";
+export { AuthError } from "@proximart/shared";
+
+export interface AuthRepo {
+  /* Sign-up */
+  startPhoneSignUp(phone: string): Promise<AuthChallenge>;
+  startEmailSignUp(email: string, password: string): Promise<AuthChallenge>;
+  startGoogleSignUp(): Promise<AuthSession>;
+  verifyCode(challengeId: string, code: string): Promise<{ sign_up_token: string }>;
+  resendCode(challengeId: string): Promise<AuthChallenge>;
+  completeSignUp(input: {
+    sign_up_token: string;
+    phone: string | null;
+    email: string | null;
+    password: string | null;
+    profile: SignUpProfile;
+  }): Promise<AuthSession>;
+
+  /* Sign-in */
+  signInWithPassword(email: string, password: string): Promise<AuthSession>;
+  startPhoneSignIn(phone: string): Promise<AuthChallenge>;
+  verifySignInCode(challengeId: string, code: string): Promise<AuthSession>;
+  signInWithGoogle(): Promise<AuthSession>;
+  signInWithPasskey(): Promise<AuthSession>;
+  isPasskeySupported(): boolean;
+
+  /* Password reset */
+  requestPasswordReset(email: string): Promise<AuthChallenge>;
+  /** Checks the reset code without spending it, so the next step can be reached. */
+  verifyResetCode(challengeId: string, code: string): Promise<void>;
+  resetPassword(challengeId: string, code: string, newPassword: string): Promise<AuthSession>;
+
+  /* Session management */
+  getSession(): Promise<AuthSession | null>;
+  signOut(): Promise<void>;
+  listSessions(): Promise<DeviceSession[]>;
+  revokeSession(id: string): Promise<DeviceSession[]>;
+  revokeOtherSessions(): Promise<DeviceSession[]>;
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
+  startPhoneChange(newPhone: string): Promise<AuthChallenge>;
+  confirmPhoneChange(challengeId: string, code: string): Promise<AuthSession>;
+  listPasskeys(): Promise<PasskeySummary[]>;
+  removePasskey(id: string): Promise<PasskeySummary[]>;
+}
+
+export interface OnboardingRepo {
+  getDraft(role: OnboardingRole): Promise<OnboardingDraft | null>;
+  saveDraft(role: OnboardingRole, step: number, data: Record<string, unknown>): Promise<OnboardingDraft>;
+  completeDraft(role: OnboardingRole, data: Record<string, unknown>): Promise<OnboardingDraft>;
+  discardDraft(role: OnboardingRole): Promise<void>;
+  checkStoreSlug(slug: string): Promise<{ available: boolean; suggestion: string | null }>;
+  listBanks(query?: string): Promise<BankOption[]>;
+  resolveAccount(bankCode: string, accountNumber: string): Promise<AccountResolution>;
+  searchClaimablePlaces(query: string): Promise<ClaimablePlace[]>;
 }

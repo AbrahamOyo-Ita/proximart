@@ -1,25 +1,23 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { SignInForm } from "@/components/auth/sign-in-form";
+import { AuthPage } from "@/components/auth/auth-page";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to Proximart with your Nigerian phone number.",
+  description: "Sign in to Proximart with your phone number, email or Google.",
 };
 
-export default function SignInPage() {
-  return (
-    <div className="flex flex-col gap-4">
-      <SignInForm />
-      <p className="text-center text-body-sm text-ink-muted">
-        New to Proximart?{" "}
-        <Link
-          href="/sign-up"
-          className="rounded-sm font-medium text-brand hover:underline focus-visible:focus-ring focus-visible:outline-none"
-        >
-          Create an account
-        </Link>
-      </p>
-    </div>
-  );
+/** Only same-site paths are honoured, so ?next= cannot be used as an open redirect. */
+function safeNext(value: string | string[] | undefined): string | null {
+  const raw = typeof value === "string" ? value : Array.isArray(value) ? value[0] : undefined;
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return null;
+  return raw.slice(0, 200);
+}
+
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  return <AuthPage mode="sign-in" next={safeNext(params.next)} />;
 }

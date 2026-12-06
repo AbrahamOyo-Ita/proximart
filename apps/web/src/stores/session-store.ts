@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { sessionUserPreview, type Profile, type Role, type User } from "@proximart/shared";
+import type { AuthAccount } from "@proximart/shared";
 
 /**
  * Fake session, signed out by default.
@@ -16,6 +17,14 @@ type SessionState = {
   user: User | null;
   profile: Profile | null;
   isAuthenticated: boolean;
+  /** True once the persisted session has been read on the client. */
+  hydrated: boolean;
+  /**
+   * Mirrors a session that the auth repo already authenticated. The repo owns
+   * the token; this store only answers "who is looking at the screen".
+   */
+  signInWithAccount: (account: AuthAccount) => void;
+  markHydrated: () => void;
   /** Dev-only preview switch. Also used by the sign-in form. */
   setPreviewRole: (role: Role) => void;
   signInAs: (role: Role) => void;
@@ -78,6 +87,47 @@ export const useSessionStore = create<SessionState>()((set) => ({
   user: null,
   profile: null,
   isAuthenticated: false,
+  hydrated: false,
+
+  signInWithAccount: (account) => {
+    const city = account.city_slug ?? "calabar";
+    const cityId = CITIES[city];
+    const areaId = AREAS[city];
+    set({
+      role: account.role,
+      isAuthenticated: true,
+      hydrated: true,
+      user: {
+        id: account.id,
+        // The shared User contract predates email-first accounts; a phone-only
+        // signup still has to satisfy it.
+        phone: account.phone ?? "",
+        email: account.email,
+        full_name: account.full_name,
+        avatar_url: null,
+        role: account.role,
+        created_at: account.created_at,
+      },
+      profile: {
+        id: account.id,
+        user_id: account.id,
+        display_name: account.full_name || "Proximart member",
+        bio: "",
+        city_id: cityId,
+        area_id: areaId,
+        avatar_url: null,
+        // A new account has proved its phone and nothing more. The Integrity
+        // Score reflects that: nobody is "Excellent" on day one.
+        verification: ["phone"],
+        integrity_score: 42,
+        rating: 0,
+        review_count: 0,
+        joined_at: account.created_at,
+      },
+    });
+  },
+
+  markHydrated: () => set({ hydrated: true }),
 
   setPreviewRole: (role) => {
     if (role === "visitor") {

@@ -1,25 +1,22 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { SignUpForm } from "@/components/auth/sign-up-form";
+import { AuthPage } from "@/components/auth/auth-page";
 
 export const metadata: Metadata = {
   title: "Create account",
-  description: "Create your Proximart account for Calabar and Uyo.",
+  description: "Create your Proximart account for Calabar and Uyo in under a minute.",
 };
 
-export default function SignUpPage() {
-  return (
-    <div className="flex flex-col gap-4">
-      <SignUpForm />
-      <p className="text-center text-body-sm text-ink-muted">
-        Already have an account?{" "}
-        <Link
-          href="/sign-in"
-          className="rounded-sm font-medium text-brand hover:underline focus-visible:focus-ring focus-visible:outline-none"
-        >
-          Sign in
-        </Link>
-      </p>
-    </div>
-  );
+function safeNext(value: string | string[] | undefined): string | null {
+  const raw = typeof value === "string" ? value : Array.isArray(value) ? value[0] : undefined;
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return null;
+  return raw.slice(0, 200);
+}
+
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  return <AuthPage mode="sign-up" next={safeNext(params.next)} />;
 }

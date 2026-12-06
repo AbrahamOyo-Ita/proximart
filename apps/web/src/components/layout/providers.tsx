@@ -12,6 +12,7 @@ import { MotionConfig } from "motion/react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { RepoError } from "@proximart/shared";
+import { useSessionHydration } from "@/features/auth/queries";
 import dynamic from "next/dynamic";
 
 /* Both panels are useless until someone clicks, so neither is in the first
@@ -70,6 +71,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
             {children}
             {/* Mounted once for the whole app. Both portal their content only
                 when opened, so they cost nothing until someone uses them. */}
+            <SessionHydrator />
             <AuthSheet />
             <CartDrawer />
             <AppOfflineBanner />
@@ -79,6 +81,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
       </MotionConfig>
     </QueryClientProvider>
   );
+}
+
+/** Restores the persisted session once, before anything asks who is looking. */
+function SessionHydrator() {
+  useSessionHydration();
+  return null;
 }
 
 function AppOfflineBanner() {

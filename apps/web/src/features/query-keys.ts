@@ -16,6 +16,19 @@ import type {
  * inline.
  */
 export const queryKeys = {
+  onboarding: {
+    all: ["onboarding"] as const,
+    draft: (role: string) => ["onboarding", "draft", role] as const,
+    slug: (slug: string) => ["onboarding", "slug", slug] as const,
+    banks: (query: string) => ["onboarding", "banks", query] as const,
+    places: (query: string) => ["onboarding", "places", query] as const,
+  },
+  auth: {
+    all: ["auth"] as const,
+    sessions: ["auth", "sessions"] as const,
+    passkeys: ["auth", "passkeys"] as const,
+    draft: (role: string) => ["auth", "draft", role] as const,
+  },
   /** Cross-domain browse feed: one key namespace per tab + filter set. */
   browse: {
     all: ["browse"] as const,

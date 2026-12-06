@@ -15,12 +15,14 @@ import {
   TabsTrigger,
   VerificationSummary,
 } from "@proximart/ui";
-import { LifeBuoy, LogOut, ShieldCheck } from "lucide-react";
+import { LifeBuoy, LockKeyhole, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSessionStore } from "@/stores/session-store";
 import { useUiStore } from "@/stores/ui-store";
 import { formatDate } from "@/lib/dates";
+import { useSignOut } from "@/features/auth/queries";
 
 /**
  * Account: identity, trust and the two things people come here to change —
@@ -30,7 +32,8 @@ export default function AccountPage() {
   const user = useSessionStore((state) => state.user);
   const profile = useSessionStore((state) => state.profile);
   const role = useSessionStore((state) => state.role);
-  const signOut = useSessionStore((state) => state.signOut);
+  const signOut = useSignOut();
+  const router = useRouter();
   const savedIds = useUiStore((state) => state.savedIds);
   const [dealAlerts, setDealAlerts] = useState(false);
   const [bookingAlerts, setBookingAlerts] = useState(true);
@@ -184,6 +187,21 @@ export default function AccountPage() {
             />
             <Divider />
             <div className="flex flex-col gap-2">
+              <h2 className="text-body font-semibold text-ink">Security and sessions</h2>
+              <p className="text-body-sm text-ink-muted">
+                See every device signed in to this account, change your password or number, and manage
+                passkeys.
+              </p>
+              <Link
+                href="/account/security"
+                className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md border border-line-strong px-4 text-body-sm font-medium text-ink hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none"
+              >
+                <LockKeyhole aria-hidden="true" className="size-4" />
+                Open security
+              </Link>
+            </div>
+            <Divider />
+            <div className="flex flex-col gap-2">
               <h2 className="text-body font-semibold text-ink">Resolution Centre</h2>
               <p className="text-body-sm text-ink-muted">
                 Something wrong with a job or an order? Open a case with photos and your chat
@@ -203,7 +221,7 @@ export default function AccountPage() {
               variant="destructive"
               size="md"
               leftIcon={<LogOut strokeWidth={1.75} />}
-              onClick={signOut}
+              onClick={() => void signOut().then(() => router.push("/"))}
               className="w-fit"
             >
               Sign out

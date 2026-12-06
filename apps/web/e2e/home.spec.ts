@@ -87,7 +87,9 @@ test.describe("home", () => {
 
     const sheet = page.getByRole("dialog");
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole("heading", { name: /Sign in to save/i })).toBeVisible();
+    await expect(
+      sheet.getByRole("heading", { name: /(Sign in|Create an account) to save/i }),
+    ).toBeVisible();
 
     // Closing it leaves the page exactly where it was.
     await page.keyboard.press("Escape");

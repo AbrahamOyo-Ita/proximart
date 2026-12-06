@@ -24,6 +24,7 @@ import {
   type UsedItem,
 } from "@proximart/shared";
 import type { Repositories } from "../types";
+import { mockAuthRepo, mockOnboardingRepo } from "./auth";
 import { buildIntegrityBreakdown } from "./integrity";
 import { matchesQuery as matchQuery, paginate, simulate } from "./utils";
 import {
@@ -188,6 +189,8 @@ function cartItemFromId(id: string, quantity: number): CartItem | null {
 /* -------------------------------------------------------------------------- */
 
 export const mockRepositories: Repositories = {
+  auth: mockAuthRepo,
+  onboarding: mockOnboardingRepo,
   geo: {
     listCities: () => simulate(() => CITIES),
     getCity: (slug) => simulate(() => CITIES.find((city) => city.slug === slug) ?? null),

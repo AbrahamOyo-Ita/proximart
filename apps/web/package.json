@@ -20,6 +20,7 @@
     "@proximart/ui": "workspace:*",
     "@serwist/next": "9.6.0",
     "@tanstack/react-query": "5.108.6",
+    "browser-image-compression": "^2.0.2",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.88.0",
