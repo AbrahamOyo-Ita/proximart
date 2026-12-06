@@ -154,8 +154,9 @@ The JS target is **not met**; see §4.1 for the breakdown and the plan.
    and nothing here has been checked at 360/390/768/1024/1280/1440 by eye. LCP/CLS are therefore
    unmeasured; the structure is built for them (server HTML, reserved heights, `priority` on slide 1
    only, correct `sizes`).
-4. **Map view is a designed placeholder**, not a map: pins, distance rings and dragging need the maps
-   milestone. The list uses the same filters, and the panel says so.
+4. ~~**Map view is a designed placeholder**, not a map~~ — resolved: the home browse tabs now render
+   the same MapLibre `MapResults` as `/search` (clustered area pins, card/pin selection, WebGL
+   fallback). Distance filtering is still city-wide and still labelled as such.
 5. **Distance filtering is disabled with an explanation** in the filter sheet. The repositories have no
    coordinates yet, and a distance control that silently changed nothing would be a lie. "Near me"
    still asks for location on tap and tells the truth about what it can do today.

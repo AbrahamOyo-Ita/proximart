@@ -101,8 +101,8 @@ menu sections and items; visitor reviews with replies; deals.
   pointer library and a 44px touch story; the dialog works one-handed today.
 - **Photo managers** handle add/remove/cover and compression, but product and space photos cannot be
   reordered beyond choosing a cover, and the space editor does not yet edit its gallery.
-- **Print** uses `window.print()`; there is no dedicated `@media print` sheet yet, so a printed
-  invoice includes the page chrome.
+- **Print** marks one subtree (`printNode()`) so a poster or invoice prints alone; the shell, rail,
+  tab bar and toasts carry `pm-print-hide`. Resolved after this report was written.
 - **Draft autosave** exists for the customer request wizard only. Product, service and space editors
   warn on unsaved changes through the Discard control but do not persist a draft.
 - **Deals preview** approximates the Home card; it is not the real `DealCard`.

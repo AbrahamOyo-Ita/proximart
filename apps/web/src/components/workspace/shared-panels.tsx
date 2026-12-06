@@ -20,6 +20,7 @@ import {
   cn,
   toast,
 } from "@proximart/ui";
+import { printElementById } from "@/lib/print";
 import { QRCodeSVG } from "qrcode.react";
 import { Check, Download, Flag, Plus, Printer, ShieldAlert, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -520,7 +521,7 @@ export function ToolsPanel({ role }: { role: WorkspaceRole }) {
           <p className="text-body font-semibold text-ink">Proximart</p>
           <p className="text-caption text-ink-muted">Scan to see our page, prices and reviews</p>
         </div>
-        <Button size="sm" variant="outline" onClick={() => window.print()}>
+        <Button size="sm" variant="outline" onClick={() => printElementById("qr-poster")}>
           <Printer aria-hidden="true" className="size-4" />
           Print poster
         </Button>
@@ -538,7 +539,7 @@ export function ToolsPanel({ role }: { role: WorkspaceRole }) {
                 </DialogDescription>
               </DialogHeader>
               <DialogBody>
-                <div className="flex flex-col gap-3 rounded-md border border-line p-4 text-body-sm">
+                <div id="pm-invoice" className="flex flex-col gap-3 rounded-md border border-line p-4 text-body-sm">
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="text-body font-semibold text-ink">Proximart</p>
@@ -573,7 +574,7 @@ export function ToolsPanel({ role }: { role: WorkspaceRole }) {
                 <Button variant="ghost" onClick={() => setPreview(null)}>
                   Close
                 </Button>
-                <Button onClick={() => window.print()}>
+                <Button onClick={() => printElementById("pm-invoice")}>
                   <Download aria-hidden="true" className="size-4" />
                   Print / save PDF
                 </Button>

@@ -12,7 +12,7 @@ on one account, in Calabar and Uyo, Nigeria.
 [![React](https://img.shields.io/badge/React-19.3-087ea4?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/unit_tests-119_passing-2a7a62)](#testing)
+[![Tests](https://img.shields.io/badge/unit_tests-122_passing-2a7a62)](#testing)
 [![Money](https://img.shields.io/badge/money-integer_kobo-ff5d00)](#money)
 
 </div>
@@ -183,7 +183,7 @@ and CSV export. `⌘K` opens the console search.
 ```bash
 pnpm typecheck    # tsc --noEmit, every package
 pnpm lint         # ESLint, including e2e/
-pnpm test         # Vitest: 12 files, 119 tests
+pnpm test         # Vitest: 13 files, 122 tests
 pnpm build        # next build --webpack
 pnpm e2e          # Playwright (see note)
 ```

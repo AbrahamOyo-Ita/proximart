@@ -112,3 +112,62 @@
     transform: scaleX(1);
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Print                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/*
+   A poster and an invoice are the only things worth printing, so `printNode()`
+   marks one subtree and the rest of the app leaves the page. Plain ⌘P still
+   works: the header, rail, tab bar and footer carry `pm-print-hide`.
+*/
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  .pm-print-hide,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  /* A dialog is centred and clipped on screen; on paper it is just a box. */
+  body.pm-printing [role="dialog"] {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  body.pm-printing * {
+    visibility: hidden;
+  }
+
+  body.pm-printing .pm-print-area,
+  body.pm-printing .pm-print-area * {
+    visibility: visible;
+  }
+
+  body.pm-printing .pm-print-area {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  a[href]::after {
+    content: "";
+  }
+}

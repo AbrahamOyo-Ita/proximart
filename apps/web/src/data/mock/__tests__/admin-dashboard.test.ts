@@ -60,6 +60,15 @@ describe("admin dashboard", () => {
     );
   });
 
+  it("keeps each trend as long as the range it claims", () => {
+    const kpis = buildKpis("90d");
+    const byKey = new Map(kpis.map((kpi) => [kpi.key, kpi]));
+    expect(byKey.get("new_today")?.trend).toHaveLength(1);
+    expect(byKey.get("new_week")?.trend).toHaveLength(7);
+    expect(byKey.get("pay_volume")?.trend).toHaveLength(90);
+    expect(byKey.get("open_disputes")?.trend).toHaveLength(90);
+  });
+
   it("has no service-request tile for a fixture that does not exist", () => {
     const keys = buildKpis("30d").map((kpi) => kpi.key);
     expect(keys).not.toContain("open_requests");

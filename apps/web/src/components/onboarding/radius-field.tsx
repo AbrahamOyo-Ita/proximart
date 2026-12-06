@@ -54,19 +54,48 @@ export function RadiusField({
           <label className="text-caption text-ink-muted" htmlFor="service-radius">
             Drag to change, 2 to 30 km
           </label>
-          <input
-            id="service-radius"
-            type="range"
-            min={2}
-            max={30}
-            step={1}
-            value={value}
-            onChange={(event) => onChange(Number(event.target.value))}
-            className={cn(
-              "h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-muted accent-[var(--color-brand)]",
-              "focus-visible:focus-ring focus-visible:outline-none",
-            )}
-          />
+          {/*
+            The API stays native — keyboard, screen readers and touch are free —
+            but the track and thumb are ours: a 20px thumb on a 44px hit area, a
+            brand-filled track that reads as a distance, and tick marks every
+            7km. No browser-default slider appears anywhere in the product.
+          */}
+          <div className="relative flex h-11 items-center">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 h-2 rounded-full bg-surface-muted"
+              style={{
+                background: `linear-gradient(to right, var(--color-brand) ${ratio * 100}%, var(--color-surface-muted) ${ratio * 100}%)`,
+              }}
+            />
+            <input
+              id="service-radius"
+              type="range"
+              min={2}
+              max={30}
+              step={1}
+              value={value}
+              aria-valuetext={`${value} kilometres`}
+              onChange={(event) => onChange(Number(event.target.value))}
+              className={cn(
+                "relative z-10 h-11 w-full cursor-pointer appearance-none bg-transparent",
+                "focus-visible:focus-ring focus-visible:rounded-full focus-visible:outline-none",
+                "[&::-webkit-slider-runnable-track]:h-2 [&::-webkit-slider-runnable-track]:bg-transparent",
+                "[&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full",
+                "[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-brand",
+                "[&::-webkit-slider-thumb]:shadow-[var(--shadow-sm)]",
+                "[&::-moz-range-track]:h-2 [&::-moz-range-track]:bg-transparent",
+                "[&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2",
+                "[&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-brand",
+              )}
+            />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 flex justify-between px-0.5">
+              {[2, 9, 16, 23, 30].map((km) => (
+                <span key={km} className="size-1 rounded-full bg-line-strong" />
+              ))}
+            </span>
+          </div>
+          <p className="text-caption text-ink-muted tabular-nums">{value} km</p>
           <p className="text-body-sm text-ink">
             Roughly {value <= 6 ? "your neighbourhood" : value <= 14 ? "your half of the city" : "the whole city"},{" "}
             {value <= 6 ? "a 10-minute ride" : value <= 14 ? "20–30 minutes by okada" : "40 minutes or more"}.

@@ -7,6 +7,7 @@ import {
   Chip,
   DatePicker,
   Input,
+  todayIsoDate,
   ProgressBar,
   Textarea,
   cn,
@@ -441,7 +442,7 @@ export function RequestWizard({ providerName }: { providerName?: string }) {
                   label="Which day?"
                   value={draft.preferred_date ?? ""}
                   onChange={(value) => patch({ preferred_date: value || null })}
-                  min={new Date().toLocaleDateString("en-CA")}
+                  min={todayIsoDate()}
                   hint="Today or later. The professional confirms the window."
                 />
                 <div className="flex flex-wrap gap-1.5">

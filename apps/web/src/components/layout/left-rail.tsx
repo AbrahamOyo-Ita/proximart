@@ -18,7 +18,7 @@ export function LeftRail() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed top-0 left-0 z-30 hidden h-dvh w-[var(--rail-width)] flex-col border-r border-line bg-surface md:flex">
+    <aside className="pm-print-hide fixed top-0 left-0 z-30 hidden h-dvh w-[var(--rail-width)] flex-col border-r border-line bg-surface md:flex">
       <div className="flex h-[var(--header-height)] items-center px-5">
         <Link
           href="/home"

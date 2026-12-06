@@ -50,7 +50,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
  */
 export function SiteFooter() {
   return (
-    <footer className="mt-10 border-t border-line bg-surface">
+    <footer className="pm-print-hide mt-10 border-t border-line bg-surface">
       <div className="pm-container py-10">
         <div className="grid gap-8 md:grid-cols-[1.2fr_repeat(4,minmax(0,1fr))]">
           <div className="flex flex-col gap-3">

@@ -619,6 +619,8 @@ type KpiInput = {
   previous?: number;
   /** Percentages are already percent — do not add their deltas twice. */
   deltaBase?: number;
+  /** Tiles with their own range ("Today") keep a trend of that length. */
+  trendDays?: number;
 };
 
 type Window = ReturnType<typeof rangeWindow>;
@@ -630,7 +632,11 @@ const buildKpi = (input: KpiInput, window: Window): AdminKpi => ({
   range: input.range,
   total: input.total,
   by_city: input.city,
-  trend: seriesOf(input.points, window, input.mode),
+  trend: seriesOf(
+    input.points,
+    input.trendDays ? { days: input.trendDays, start: window.end - input.trendDays * DAY_MS } : window,
+    input.mode,
+  ),
   delta_pct: input.previous === undefined ? 0 : percentChange(input.total, input.previous),
 });
 
@@ -722,6 +728,7 @@ export function buildKpis(range: AdminRange = "30d"): AdminKpi[] {
       points: newTodayPoints,
       city: citySplit(newToday),
       mode: "flow",
+      trendDays: 1,
       previous: users.filter((user) => user.joined_at.slice(0, 10) === daysFrom(DEMO_NOW, -1).slice(0, 10)).length,
     }, window),
     buildKpi({
@@ -733,6 +740,7 @@ export function buildKpis(range: AdminRange = "30d"): AdminKpi[] {
       points: newWeekPoints,
       city: citySplit(newWeek),
       mode: "flow",
+      trendDays: 7,
       previous: users.filter((user) => {
         const time = Date.parse(user.joined_at);
         return time >= weekStart - 7 * DAY_MS && time < weekStart;

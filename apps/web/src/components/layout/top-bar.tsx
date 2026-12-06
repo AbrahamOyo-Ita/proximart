@@ -20,7 +20,7 @@ export function TopBar() {
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface">
+    <header className="pm-print-hide sticky top-0 z-30 border-b border-line bg-surface">
       <div className="flex h-[var(--header-height)] items-center gap-2 px-4 md:px-6">
         <div className="md:hidden">
           <CitySwitcher compact />
