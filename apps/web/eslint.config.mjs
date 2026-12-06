@@ -55,6 +55,7 @@ const config = [
     files: [
       "src/features/**/queries.ts",
       "src/features/**/*.server.ts",
+      "src/features/**/__tests__/*.ts",
       "src/features/design/fixtures.ts",
     ],
     rules: { "no-restricted-imports": "off" },

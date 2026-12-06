@@ -31,6 +31,25 @@
 }
 
 @layer utilities {
+  /*
+   * Admin console density.
+   *
+   * Same tokens, same type scale, tighter rhythm: 40px rows, 10px gutters,
+   * 13px table text. Staff scan hundreds of rows a day, so the console earns a
+   * denser setting than the customer app — but nothing invents a new colour.
+   */
+  .admin-console {
+    --admin-row-height: 40px;
+    --admin-cell-x: 10px;
+    --admin-table-font: 13px;
+  }
+
+  @media (max-width: 767px) {
+    .admin-console {
+      --admin-row-height: 48px;
+    }
+  }
+
   /* Page gutter: 16px on a 360px phone, wider as the screen grows. */
   .pm-container {
     width: 100%;

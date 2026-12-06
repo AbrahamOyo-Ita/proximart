@@ -96,6 +96,36 @@ import type {
   VisitorReview,
   WorkspaceOverview,
   WorkspaceRole,
+  AdminCategory,
+  AdminCityRecord,
+  AdminDashboard,
+  AdminListParams,
+  AdminListing,
+  AdminPage,
+  AdminPayment,
+  AdminPlace,
+  AdminPlan,
+  AdminSession,
+  AdminTransaction,
+  AdminUser,
+  AgentRecord,
+  AuditEntry,
+  BusinessClaim,
+  CommunityPost,
+  DisputeCase,
+  FeatureFlag,
+  FraudReport,
+  FreeTierMetric,
+  IntegrityEvent,
+  PayTransaction,
+  PromotionSubmission,
+  ReconciliationRow,
+  RefundRequest,
+  ReportedReview,
+  StaffRole,
+  SupportTicket,
+  VerificationCase,
+  AdminActivityEntry,
 } from "@proximart/shared";
 
 
@@ -305,6 +335,7 @@ export type RecentlyViewed = { kind: string; id: string; label: string; href: st
 
 export interface Repositories {
   auth: AuthRepo;
+  admin: AdminRepo;
   workspace: WorkspaceRepo;
   pro: ProRepo;
   store: StoreRepo;
@@ -533,4 +564,131 @@ export interface BusinessManageRepo {
   replyToReview(id: string, reply: string): Promise<VisitorReview>;
   deals(): Promise<SellerDeal[]>;
   saveDeal(input: SellerDeal): Promise<SellerDeal>;
+}
+
+
+/* ------------------------------------------------------------------- admin */
+
+export type AdminActor = { actor: string; role: StaffRole };
+
+export interface AdminRepo {
+  dashboard(): Promise<AdminDashboard>;
+  users(params: AdminListParams): Promise<AdminPage<AdminUser>>;
+  user(id: string): Promise<{
+    user: AdminUser;
+    sessions: AdminSession[];
+    activity: AdminActivityEntry[];
+  } | null>;
+  updateUserStatus(
+    input: AdminActor & { id: string; status: AdminUser["status"]; reason: string },
+  ): Promise<AdminUser>;
+  resetMfa(input: AdminActor & { id: string; reason: string }): Promise<AdminUser>;
+  recommendBan(input: AdminActor & { id: string; reason: string }): Promise<AdminUser>;
+
+  verificationCases(params: AdminListParams): Promise<AdminPage<VerificationCase>>;
+  verificationCase(id: string): Promise<VerificationCase | null>;
+  logDocumentView(
+    input: AdminActor & { case_id: string; document_id: string; reason: string },
+  ): Promise<{ logged: true; at: string }>;
+  decideVerification(
+    input: AdminActor & { id: string; decision: "approve" | "reject"; reason: string },
+  ): Promise<VerificationCase>;
+
+  claims(params: AdminListParams): Promise<AdminPage<BusinessClaim>>;
+  decideClaim(
+    input: AdminActor & { id: string; decision: "approve" | "reject"; reason: string; call_verified: boolean },
+  ): Promise<BusinessClaim>;
+
+  listings(params: AdminListParams): Promise<AdminPage<AdminListing>>;
+  removeListing(input: AdminActor & { id: string; reason: string }): Promise<AdminListing>;
+  restoreListing(input: AdminActor & { id: string; reason: string }): Promise<AdminListing>;
+
+  transactions(params: AdminListParams): Promise<AdminPage<AdminTransaction>>;
+  forceTransactionState(
+    input: AdminActor & { id: string; status: string; reason: string },
+  ): Promise<AdminTransaction>;
+
+  payments(params: AdminListParams): Promise<AdminPage<AdminPayment>>;
+  payment(id: string): Promise<AdminPayment | null>;
+  refunds(params: AdminListParams): Promise<AdminPage<RefundRequest>>;
+  decideRefund(
+    input: AdminActor & { id: string; decision: "approve" | "reject"; amount_kobo?: number; reason: string },
+  ): Promise<RefundRequest>;
+
+  payTransactions(params: AdminListParams): Promise<AdminPage<PayTransaction>>;
+  requeryPay(input: AdminActor & { id: string; reason: string }): Promise<PayTransaction>;
+  refundPay(input: AdminActor & { id: string; reason: string }): Promise<PayTransaction>;
+  reconciliation(): Promise<{
+    rows: ReconciliationRow[];
+    wallet: {
+      provider: string;
+      balance_kobo: number;
+      low_balance_threshold_kobo: number;
+      last_settled_at: string;
+      pending_settlement_kobo: number;
+    };
+  }>;
+
+  reportedReviews(params: AdminListParams): Promise<AdminPage<ReportedReview>>;
+  decideReview(
+    input: AdminActor & { id: string; decision: "keep" | "remove"; reason: string },
+  ): Promise<ReportedReview>;
+
+  disputes(params: AdminListParams): Promise<AdminPage<DisputeCase>>;
+  dispute(id: string): Promise<DisputeCase | null>;
+  assignDispute(input: AdminActor & { id: string; assignee: string | null }): Promise<DisputeCase>;
+  accessDisputeMessages(
+    input: AdminActor & { id: string; reason: string },
+  ): Promise<{ messages: DisputeCase["messages"]; reason: string; at: string }>;
+  decideDispute(
+    input: AdminActor & { id: string; outcome: string; note: string; amount_kobo: number },
+  ): Promise<DisputeCase>;
+
+  reports(params: AdminListParams): Promise<AdminPage<FraudReport>>;
+  decideReport(
+    input: AdminActor & { id: string; status: FraudReport["status"]; reason: string },
+  ): Promise<FraudReport>;
+
+  tickets(params: AdminListParams): Promise<AdminPage<SupportTicket>>;
+  ticket(id: string): Promise<SupportTicket | null>;
+  replyTicket(input: AdminActor & { id: string; body: string }): Promise<SupportTicket>;
+  addTicketNote(input: AdminActor & { id: string; body: string }): Promise<SupportTicket>;
+  setTicketStatus(
+    input: AdminActor & { id: string; status: SupportTicket["status"] },
+  ): Promise<SupportTicket>;
+
+  places(params: AdminListParams): Promise<AdminPage<AdminPlace>>;
+  savePlace(input: AdminActor & { place: AdminPlace }): Promise<AdminPlace>;
+  categories(): Promise<AdminCategory[]>;
+  saveCategory(input: AdminActor & { category: AdminCategory }): Promise<AdminCategory>;
+  reorderCategories(input: AdminActor & { ids: string[] }): Promise<AdminCategory[]>;
+  cities(): Promise<AdminCityRecord[]>;
+  saveCity(input: AdminActor & { city: AdminCityRecord }): Promise<AdminCityRecord>;
+
+  plans(): Promise<AdminPlan[]>;
+  savePlan(input: AdminActor & { plan: AdminPlan }): Promise<AdminPlan>;
+
+  integrityEvents(userId?: string): Promise<IntegrityEvent[]>;
+  addIntegrityEvent(
+    input: AdminActor & { user_id: string; delta: number; reason: string; decision_ref: string },
+  ): Promise<IntegrityEvent>;
+
+  promotions(params: AdminListParams): Promise<AdminPage<PromotionSubmission>>;
+  decidePromotion(
+    input: AdminActor & { id: string; decision: "approve" | "reject"; reason: string },
+  ): Promise<PromotionSubmission>;
+
+  communityPosts(params: AdminListParams): Promise<AdminPage<CommunityPost>>;
+  moderatePost(
+    input: AdminActor & { id: string; status: CommunityPost["status"]; reason: string },
+  ): Promise<CommunityPost>;
+
+  agents(): Promise<AgentRecord[]>;
+  saveAgent(input: AdminActor & { agent: AgentRecord }): Promise<AgentRecord>;
+
+  flags(): Promise<FeatureFlag[]>;
+  saveFlag(input: AdminActor & { flag: FeatureFlag; reason: string }): Promise<FeatureFlag>;
+
+  freeTier(): Promise<FreeTierMetric[]>;
+  audit(params: AdminListParams): Promise<AdminPage<AuditEntry>>;
 }

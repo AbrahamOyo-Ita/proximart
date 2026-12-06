@@ -9,6 +9,8 @@ export type ProgressBarProps = {
   label?: string;
   /** Hides the numeric readout but keeps it for screen readers. */
   hideValue?: boolean;
+  /** Visually hides the label but keeps it as the control's accessible name. */
+  hideLabel?: boolean;
   tone?: "brand" | "lime" | "success" | "warning" | "danger" | "neutral";
   size?: "sm" | "md";
   indeterminate?: boolean;
@@ -29,6 +31,7 @@ export function ProgressBar({
   max = 100,
   label,
   hideValue = false,
+  hideLabel = false,
   tone = "brand",
   size = "md",
   indeterminate = false,
@@ -38,9 +41,10 @@ export function ProgressBar({
 
   return (
     <div className={cn("flex w-full flex-col gap-1.5", className)}>
-      {label || !hideValue ? (
+      {label && hideLabel ? <span className="sr-only">{label}</span> : null}
+      {(label && !hideLabel) || !hideValue ? (
         <div className="flex items-baseline justify-between gap-2">
-          {label ? <span className="text-body-sm font-medium text-ink">{label}</span> : <span />}
+          {label && !hideLabel ? <span className="text-body-sm font-medium text-ink">{label}</span> : <span />}
           {hideValue ? null : (
             <span className="text-caption text-ink-muted tabular">{percent}%</span>
           )}

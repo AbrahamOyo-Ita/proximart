@@ -38,6 +38,7 @@ import {
   mockSearchRepo,
 } from "./customer";
 import { mockBillsRepo } from "./pay";
+import { mockAdminRepo } from "./admin";
 import {
   mockBusinessManageRepo,
   mockProRepo,
@@ -208,6 +209,7 @@ function cartItemFromId(id: string, quantity: number): CartItem | null {
 /* -------------------------------------------------------------------------- */
 
 export const mockRepositories: Repositories = {
+  admin: mockAdminRepo,
   workspace: mockWorkspaceRepo,
   pro: mockProRepo,
   store: mockStoreRepo,

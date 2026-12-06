@@ -9,6 +9,7 @@ export * from "./schemas/customer";
 export * from "./schemas/pay";
 export * from "./schemas/marketing";
 export * from "./schemas/workspace";
+export * from "./schemas/admin";
 export * from "./schemas/filters";
 export * from "./money";
 export * from "./pricing";
