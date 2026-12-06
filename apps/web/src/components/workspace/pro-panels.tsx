@@ -20,6 +20,7 @@ import {
   Skeleton,
   Switch,
   Textarea,
+  TimePicker,
   cn,
   toast,
 } from "@proximart/ui";
@@ -603,30 +604,32 @@ export function AvailabilityPanel() {
             </span>
             {rule.enabled ? (
               <div className="flex items-center gap-1">
-                <Input
+                <TimePicker
+                  hideLabel
+                  size="sm"
                   aria-label={`${weekdays[rule.weekday]} from`}
-                  type="time"
                   value={rule.from}
-                  onChange={(event) =>
+                  onChange={(value) =>
                     setDraft({
                       ...state,
-                      rules: state.rules.map((row) => (row.weekday === rule.weekday ? { ...row, from: event.target.value } : row)),
+                      rules: state.rules.map((row) => (row.weekday === rule.weekday ? { ...row, from: value } : row)),
                     })
                   }
-                  className="w-28"
+                  containerClassName="w-32"
                 />
                 <span className="text-ink-muted">–</span>
-                <Input
+                <TimePicker
+                  hideLabel
+                  size="sm"
                   aria-label={`${weekdays[rule.weekday]} to`}
-                  type="time"
                   value={rule.to}
-                  onChange={(event) =>
+                  onChange={(value) =>
                     setDraft({
                       ...state,
-                      rules: state.rules.map((row) => (row.weekday === rule.weekday ? { ...row, to: event.target.value } : row)),
+                      rules: state.rules.map((row) => (row.weekday === rule.weekday ? { ...row, to: value } : row)),
                     })
                   }
-                  className="w-28"
+                  containerClassName="w-32"
                 />
               </div>
             ) : (

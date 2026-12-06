@@ -11,6 +11,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DatePicker,
   DialogTitle,
   ErrorState,
   Input,
@@ -145,10 +146,10 @@ export function QuoteBuilder({ leadId }: { leadId: string }) {
           <Input label="Visit fee (₦)" type="number" min={0} value={String(draft.visit_fee_kobo / 100)} onChange={(event) => patch({ visit_fee_kobo: Math.round(Number(event.target.value) * 100) })} />
           <Input label="Transport (₦)" type="number" min={0} value={String(draft.transport_fee_kobo / 100)} onChange={(event) => patch({ transport_fee_kobo: Math.round(Number(event.target.value) * 100) })} />
           <Input label="Duration (hours)" type="number" min={1} value={String(draft.duration_hours)} onChange={(event) => patch({ duration_hours: Number(event.target.value) })} />
-          <Input label="Start date" type="date" value={draft.start_date} onChange={(event) => patch({ start_date: event.target.value })} />
+          <DatePicker label="Start date" value={draft.start_date} onChange={(value) => patch({ start_date: value })} />
           <Input label="Correction period (days)" type="number" min={1} value={String(draft.correction_days)} onChange={(event) => patch({ correction_days: Number(event.target.value) })} hint="Free return visits after the job." />
           <Input label="Deposit (%)" type="number" min={0} max={100} value={String(draft.deposit_percent)} onChange={(event) => patch({ deposit_percent: Math.min(100, Math.max(0, Number(event.target.value))) })} />
-          <Input label="Quote expires" type="date" value={draft.expires_at} onChange={(event) => patch({ expires_at: event.target.value })} />
+          <DatePicker label="Quote expires" value={draft.expires_at} min={draft.start_date} onChange={(value) => patch({ expires_at: value })} hint="After the start date." />
         </div>
         <Textarea label="Notes for the customer" rows={3} value={draft.notes} onChange={(event) => patch({ notes: event.target.value })} placeholder="Anything they should know before accepting." />
         <AiSoon />

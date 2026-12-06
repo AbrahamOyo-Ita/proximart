@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   Chip,
+  DatePicker,
   Input,
   ProgressBar,
   Textarea,
@@ -436,11 +437,12 @@ export function RequestWizard({ providerName }: { providerName?: string }) {
             ))}
             {draft.when === "date" ? (
               <div className="flex flex-col gap-2">
-                <Input
-                  type="date"
+                <DatePicker
                   label="Which day?"
                   value={draft.preferred_date ?? ""}
-                  onChange={(event) => patch({ preferred_date: event.target.value || null })}
+                  onChange={(value) => patch({ preferred_date: value || null })}
+                  min={new Date().toLocaleDateString("en-CA")}
+                  hint="Today or later. The professional confirms the window."
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {WINDOWS.map((window) => (

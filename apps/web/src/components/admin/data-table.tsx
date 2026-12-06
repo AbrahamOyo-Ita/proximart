@@ -12,6 +12,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Button,
+  Checkbox,
   Chip,
   Dialog,
   DialogBody,
@@ -471,12 +472,11 @@ function InnerTable<T extends { id: string }>({
               <thead className="sticky top-0 z-10 bg-surface-muted">
                 <tr className="border-b border-line">
                   <th scope="col" className="w-10 px-2 py-0">
-                    <input
-                      type="checkbox"
-                      aria-label="Select all rows on this page"
+                    <Checkbox
+                      hideLabel
+                      label="Select all rows on this page"
                       checked={allSelected}
-                      onChange={() => setSelected(allSelected ? [] : rows.map((row) => row.id))}
-                      className="size-4 accent-[var(--color-brand)]"
+                      onCheckedChange={() => setSelected(allSelected ? [] : rows.map((row) => row.id))}
                     />
                   </th>
                   {visibleColumns.map((column) => (
@@ -537,18 +537,17 @@ function InnerTable<T extends { id: string }>({
                       style={{ fontSize: "var(--admin-table-font)" }}
                     >
                       <td className="w-10 px-2" onClick={(event) => event.stopPropagation()}>
-                        <input
-                          type="checkbox"
-                          aria-label={`Select row ${row.id}`}
+                        <Checkbox
+                          hideLabel
+                          label={`Select row ${row.id}`}
                           checked={isSelected}
-                          onChange={() =>
+                          onCheckedChange={() =>
                             setSelected((current) =>
                               current.includes(row.id)
                                 ? current.filter((id) => id !== row.id)
                                 : [...current, row.id],
                             )
                           }
-                          className="size-4 accent-[var(--color-brand)]"
                         />
                       </td>
                       {visibleColumns.map((column) => (
@@ -681,11 +680,11 @@ function InnerTable<T extends { id: string }>({
           <DialogBody className="flex flex-col gap-1.5">
             {columns.map((column) => (
               <label key={column.key} className="flex min-h-11 items-center gap-2 rounded-md px-1 hover:bg-surface-muted">
-                <input
-                  type="checkbox"
+                <Checkbox
+                  hideLabel
+                  label={column.header}
                   checked={!hiddenColumns.includes(column.key)}
-                  onChange={() => toggleColumn(column.key)}
-                  className="size-4 accent-[var(--color-brand)]"
+                  onCheckedChange={() => toggleColumn(column.key)}
                 />
                 <span className="text-body-sm text-ink">{column.header}</span>
               </label>

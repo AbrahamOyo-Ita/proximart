@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Button, toast } from "@proximart/ui";
+import { Badge, Button, Checkbox, toast } from "@proximart/ui";
 import { Phone } from "lucide-react";
 import type { BusinessClaim } from "@proximart/shared";
 import { useClaims, useDecideClaim, usePermissions } from "@/features/admin/queries";
@@ -125,15 +125,12 @@ export function ClaimsSection() {
                   Call the number before approving. The checkbox below records that you did.
                 </p>
               ) : null}
-              <label className="flex min-h-11 items-center gap-2 text-[13px] text-ink">
-                <input
-                  type="checkbox"
-                  checked={called}
-                  onChange={(event) => setCalled(event.target.checked)}
-                  className="size-4 accent-[var(--color-brand)]"
-                />
-                I called {selected.phone} and spoke to the owner
-              </label>
+              <Checkbox
+                variant="row"
+                label={`I called ${selected.phone} and spoke to the owner`}
+                checked={called}
+                onCheckedChange={(checked) => setCalled(checked === true)}
+              />
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => setDecision("reject")}>
                   Reject claim

@@ -18,6 +18,7 @@ import {
   Skeleton,
   Switch,
   Textarea,
+  TimePicker,
   cn,
   toast,
 } from "@proximart/ui";
@@ -385,8 +386,8 @@ export function SpaceEditor({ id }: { id: string }) {
               { value: "strict", label: "Strict" },
             ]}
           />
-          <Input label="Check-in" type="time" value={space.checkin_time} onChange={(event) => patch({ checkin_time: event.target.value })} />
-          <Input label="Check-out" type="time" value={space.checkout_time} onChange={(event) => patch({ checkout_time: event.target.value })} />
+          <TimePicker label="Check-in" value={space.checkin_time} onChange={(value) => patch({ checkin_time: value })} />
+          <TimePicker label="Check-out" value={space.checkout_time} onChange={(value) => patch({ checkout_time: value })} />
         </div>
         <Textarea
           label="House rules"

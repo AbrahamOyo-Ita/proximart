@@ -10,6 +10,7 @@ import {
   Skeleton,
   Switch,
   Textarea,
+  TimePicker,
   cn,
   toast,
 } from "@proximart/ui";
@@ -82,9 +83,9 @@ export function PlacePanel() {
               <span className="text-caption text-ink-muted">Closed</span>
             ) : (
               <div className="flex items-center gap-1">
-                <Input aria-label={`${row.weekday} opens`} type="time" value={row.open} className="w-28" onChange={(event) => patch({ hours: place.hours.map((day, i) => (i === index ? { ...day, open: event.target.value } : day)) })} />
+                <TimePicker hideLabel size="sm" aria-label={`${row.weekday} opens`} value={row.open} containerClassName="w-28" onChange={(value) => patch({ hours: place.hours.map((day, i) => (i === index ? { ...day, open: value } : day)) })} />
                 <span className="text-ink-muted">–</span>
-                <Input aria-label={`${row.weekday} closes`} type="time" value={row.close} className="w-28" onChange={(event) => patch({ hours: place.hours.map((day, i) => (i === index ? { ...day, close: event.target.value } : day)) })} />
+                <TimePicker hideLabel size="sm" aria-label={`${row.weekday} closes`} value={row.close} containerClassName="w-28" onChange={(value) => patch({ hours: place.hours.map((day, i) => (i === index ? { ...day, close: value } : day)) })} />
               </div>
             )}
           </div>

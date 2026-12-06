@@ -4,6 +4,7 @@ import {
   Avatar,
   Badge,
   Button,
+  Checkbox,
   Card,
   EmptyState,
   ErrorState,
@@ -360,15 +361,12 @@ export function BookingDetail({ id }: { id: string }) {
             hint={`${body.trim().length}/800 · at least 20 characters`}
             required
           />
-          <label className="flex items-center gap-2 text-body-sm text-ink">
-            <input
-              type="checkbox"
-              checked={useAgain}
-              onChange={(event) => setUseAgain(event.target.checked)}
-              className="size-4 accent-brand"
-            />
-            I would use them again
-          </label>
+          <Checkbox
+            variant="row"
+            label="I would use them again"
+            checked={useAgain}
+            onCheckedChange={(checked) => setUseAgain(checked === true)}
+          />
           <div className="flex gap-2">
             <Button type="submit" isLoading={submitReview.isPending}>
               Publish review

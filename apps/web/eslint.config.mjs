@@ -20,6 +20,19 @@ const config = [
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/consistent-type-imports": ["warn", { prefer: "type-imports" }],
       "no-console": ["warn", { allow: ["warn", "error"] }],
+      // Pickers are ours: native widgets break the brand, the date order and
+      // the 44px target, so they are a lint error rather than a code review note.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: 'JSXElement[openingElement.name.name="select"]',
+          message: "Use Select from @proximart/ui. Native <select> is not allowed.",
+        },
+        {
+          selector: 'JSXAttribute[name.name="type"][value.value=/^(date|time|datetime-local|month|week)$/]',
+          message: "Use DatePicker or TimePicker from @proximart/ui. Native date/time inputs are not allowed.",
+        },
+      ],
       // UI must never reach past the hook layer into data/ directly.
       "no-restricted-imports": [
         "error",

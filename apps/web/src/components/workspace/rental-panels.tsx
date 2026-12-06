@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DatePicker,
   DialogTitle,
   EmptyState,
   ErrorState,
@@ -210,8 +211,8 @@ export function RentalCalendarPanel() {
             <DialogDescription>For maintenance, a trip, or anything that is not a rental.</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-3">
-            <Input label="From" type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
-            <Input label="To" type="date" value={to} min={from} onChange={(event) => setTo(event.target.value)} />
+            <DatePicker label="From" value={from} onChange={setFrom} />
+            <DatePicker label="To" value={to} min={from} onChange={setTo} hint="Same day or later." />
             <Input label="Why" value={label} onChange={(event) => setLabel(event.target.value)} />
           </DialogBody>
           <DialogFooter>

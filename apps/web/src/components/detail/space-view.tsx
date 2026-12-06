@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogContent,
   RatingStars,
+  Select,
   VerificationBadge,
 } from "@proximart/ui";
 import { CalendarCheck, Clock, MapPin, ShieldCheck, Ticket, Users } from "lucide-react";
@@ -293,20 +294,15 @@ export function SpaceView({ data }: { data: SpaceDetail }) {
               <span className="text-body-sm text-ink-muted">/ {space.price_unit}</span>
             </div>
 
-            <label className="flex flex-col gap-1 text-body-sm text-ink">
-              Guests
-              <select
-                value={guests}
-                onChange={(event) => setGuests(Number(event.target.value))}
-                className="h-11 rounded-md border border-line-strong bg-surface px-3 text-body focus-visible:focus-ring"
-              >
-                {Array.from({ length: space.capacity }, (_, index) => index + 1).map((count) => (
-                  <option key={count} value={count}>
-                    {count} guest{count === 1 ? "" : "s"}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              label="Guests"
+              value={String(guests)}
+              onValueChange={(value) => setGuests(Number(value))}
+              options={Array.from({ length: space.capacity }, (_, index) => ({
+                value: String(index + 1),
+                label: `${index + 1} guest${index === 0 ? "" : "s"}`,
+              }))}
+            />
 
             <DateRangePicker
               bookedDates={bookedDates}

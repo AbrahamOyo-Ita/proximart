@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   Chip,
+  Checkbox,
   Divider,
   RatingStars,
   VerificationBadge,
@@ -239,16 +240,16 @@ export function RentalView({ data }: { data: RentalDetail }) {
               onRangeChange={setRange}
             />
 
-            <label className="flex items-center gap-2 text-body-sm text-ink">
-              <input
-                type="checkbox"
+            <div className="flex items-center gap-2 rounded-md border border-line px-3 py-2">
+              <Checkbox
+                variant="row"
+                label={`Deliver to me (${formatKobo(250_000)})`}
                 checked={delivery}
-                onChange={(event) => setDelivery(event.target.checked)}
-                className="size-4 accent-brand"
+                onCheckedChange={(checked) => setDelivery(checked === true)}
+                className="flex-1"
               />
               <Truck aria-hidden="true" className="size-4 text-ink-muted" />
-              Deliver to me ({formatKobo(250_000)})
-            </label>
+            </div>
 
             <Divider />
             <PriceLines breakdown={quote} note={`Priced for ${quote.charged_days} day(s)`} />
