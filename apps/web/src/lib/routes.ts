@@ -35,12 +35,36 @@ export function exploreHref(
 }
 
 /**
- * Where a card links today. `slug` is carried so that, once detail routes
- * exist, the href can become `/${kind}/${slug}` with no call-site changes.
+ * Where a card links. Detail routes now exist, so every card is one tap from the
+ * real page; `exploreHref` stays for the "see everything in this tab" links.
  */
 export function buildDemoHref(kind: ExploreTab, slug: string): string {
-  void slug;
-  return exploreHref(kind);
+  switch (kind) {
+    case "professionals":
+      return `/p/${slug}`;
+    case "products":
+    case "used":
+      return `/item/${slug}`;
+    case "rentals":
+      return `/rent/${slug}`;
+    case "spaces":
+      return `/space/${slug}`;
+    case "places":
+      return `/place/${slug}`;
+    case "stores":
+      return `/s/${slug}`;
+    case "deals":
+      return exploreHref("deals");
+  }
+}
+
+/** City and city-category URLs. Slugs are already safe; this keeps them honest. */
+export function cityHref(citySlug: string): string {
+  return `/${citySlug}`;
+}
+
+export function categoryHref(citySlug: string, kind: string, category: string): string {
+  return `/${citySlug}/${kind}/${category}`;
 }
 
 /** Search results route. Query is encoded, never interpolated raw. */

@@ -100,6 +100,19 @@ export const professionalSchema = z.object({
   is_demo: demoFlagSchema,
   created_at: isoDateSchema,
   services: z.array(serviceSchema),
+  /** Portfolio images, shown as a masonry grid with a lightbox. */
+  portfolio: z.array(imageSchema).optional(),
+  /** Fixed-price jobs on top of the hourly/starting price. */
+  packages: z.array(servicePackageSchema).optional(),
+  /** The next seven days, so "can I get this on Saturday" is answerable. */
+  availability: z.array(availabilityDaySchema).optional(),
+  response_rate_percent: z.int().min(0).max(100).optional(),
+  repeat_customer_percent: z.int().min(0).max(100).optional(),
+  /** When the account joined. "Member since March 2024" is a trust signal. */
+  member_since: isoDateSchema.optional(),
+  /** Approximate, rounded to the area. Never a home coordinate. */
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
 });
 
 export const storeCategorySchema = z.enum([

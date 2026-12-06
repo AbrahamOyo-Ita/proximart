@@ -6,6 +6,8 @@ import type {
   VerificationLevel,
 } from "@proximart/shared";
 import { CITIES, AREAS } from "./geo";
+import { COVERS, imageAlt } from "../media";
+import { coordsForArea } from "@/lib/area-coords";
 import { DEMO_NOW, createIdFactory, createRng, daysFrom, slugify } from "../random";
 
 /**
@@ -654,6 +656,37 @@ function buildProfessionals(): Professional[] {
       is_demo: true,
       created_at: daysFrom(now, -rng.int(30, 700)),
       services,
+      // Detail-page trust: a portfolio, fixed-price packages, the week ahead and
+      // the two percentages that tell you whether people come back.
+      portfolio: COVERS.services.map((url, position) => ({
+        url,
+        alt: imageAlt(position === 0 ? "Finished work" : "On the job", `${seed.name}, ${area.name}`),
+        width: 1200,
+        height: 800,
+      })),
+      packages: services.slice(0, 2).map((service, position) => ({
+        id: nextId(),
+        name: position === 0 ? `${service.name} — standard` : `${service.name} — same day`,
+        description:
+          position === 0
+            ? "Materials agreed before starting. Two-week correction window."
+            : "Arrives within three hours. A call-out fee applies after 8pm.",
+        price_kobo: Math.round((service.price_kobo * (position === 0 ? 1 : 1.35)) / 500) * 500,
+        includes:
+          position === 0
+            ? ["Inspection", "Labour", "Clean-up"]
+            : ["Same-day arrival", "Inspection", "Labour", "Clean-up"],
+      })),
+      availability: (["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const).map((day) => ({
+        day,
+        from: day === "sun" && rng.chance(0.5) ? null : rng.pick(["07:00", "08:00", "09:00"]),
+        to: day === "sun" && rng.chance(0.5) ? null : rng.pick(["17:00", "18:00", "19:00"]),
+      })),
+      response_rate_percent: rng.int(72, 99),
+      repeat_customer_percent: rng.int(24, 68),
+      member_since: daysFrom(now, -rng.int(120, 900)),
+      latitude: coordsForArea(area.slug, seed.city, `${seed.name}-${area.slug}`).lat,
+      longitude: coordsForArea(area.slug, seed.city, `${seed.name}-${area.slug}`).lng,
     };
   });
 }

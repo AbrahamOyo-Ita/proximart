@@ -105,11 +105,14 @@ export const queryKeys = {
   orders: {
     all: ["orders"] as const,
     mine: () => ["orders", "mine"] as const,
+    detail: (id: string) => ["orders", "detail", id] as const,
   },
   requests: {
     all: ["requests"] as const,
     mine: () => ["requests", "mine"] as const,
+    detail: (id: string) => ["requests", "detail", id] as const,
     quotes: (id: string) => ["requests", "quotes", id] as const,
+    compare: (id: string) => ["requests", "compare", id] as const,
   },
   conversations: {
     all: ["conversations"] as const,
@@ -120,5 +123,36 @@ export const queryKeys = {
     all: ["notifications"] as const,
     list: () => ["notifications", "list"] as const,
     unread: () => ["notifications", "unread"] as const,
+    preferences: () => ["notifications", "preferences"] as const,
+  },
+  search: {
+    all: ["search"] as const,
+    counts: (query: string) => ["search", "counts", query] as const,
+    suggest: (query: string) => ["search", "suggest", query] as const,
+    saved: () => ["search", "saved"] as const,
+  },
+  customer: {
+    all: ["customer"] as const,
+    addresses: () => ["customer", "addresses"] as const,
+    active: () => ["customer", "active"] as const,
+    recentlyViewed: () => ["customer", "recently-viewed"] as const,
+    points: () => ["customer", "points"] as const,
+    referral: () => ["customer", "referral"] as const,
+    tickets: () => ["customer", "tickets"] as const,
+    blockers: () => ["customer", "delete-blockers"] as const,
+    preferences: () => ["customer", "preferences"] as const,
+  },
+  disputes: {
+    all: ["disputes"] as const,
+    list: () => ["disputes", "list"] as const,
+    detail: (id: string) => ["disputes", "detail", id] as const,
+  },
+  pay: {
+    all: ["pay"] as const,
+    plans: (network: string) => ["pay", "plans", network] as const,
+    receipts: () => ["pay", "receipts"] as const,
+    receipt: (id: string) => ["pay", "receipt", id] as const,
+    beneficiaries: () => ["pay", "beneficiaries"] as const,
+    schedules: () => ["pay", "schedules"] as const,
   },
 } as const;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isoDateSchema, ratingSchema, uuidSchema } from "./common";
+import { imageSchema, isoDateSchema, ratingSchema, uuidSchema } from "./common";
 
 export const reviewSubjectSchema = z.enum([
   "professional",
@@ -25,6 +25,22 @@ export const reviewSchema = z.object({
   from_verified_transaction: z.boolean(),
   helpful_count: z.int().nonnegative(),
   is_demo: z.literal(true),
+  /** The four bars on a professional's review summary. Optional: a shop review
+   *  or a place review only carries the overall rating. */
+  sub_ratings: z
+    .object({
+      quality: ratingSchema,
+      communication: ratingSchema,
+      punctuality: ratingSchema,
+      value: ratingSchema,
+    })
+    .optional(),
+  photos: z.array(imageSchema).optional(),
+  /** The professional's public answer, shown under the review. */
+  response: z
+    .object({ body: z.string(), at: isoDateSchema })
+    .nullable()
+    .optional(),
 });
 
 export type Review = z.infer<typeof reviewSchema>;

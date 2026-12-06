@@ -12,6 +12,7 @@ import type {
 import { PRODUCTS, STORES } from "./catalog";
 import { PROFESSIONALS } from "./professionals";
 import { DEMO_NOW, createIdFactory, createRng, daysFrom } from "../random";
+import { COVERS } from "../media";
 
 /**
  * Seeded activity for the signed-in customer. These are the records the
@@ -89,6 +90,32 @@ function buildReviews() {
         from_verified_transaction: true,
         helpful_count: rng.int(0, 24),
         is_demo: true,
+        sub_ratings: {
+          quality: Math.max(1, Math.min(5, rating + (rng.chance(0.2) ? -1 : 0))),
+          communication: Math.max(1, Math.min(5, rating)),
+          punctuality: Math.max(1, Math.min(5, rating + (rng.chance(0.3) ? -1 : 0))),
+          value: Math.max(1, Math.min(5, rating)),
+        },
+        photos: rng.chance(0.3)
+          ? [
+              {
+                url: COVERS.services[index % COVERS.services.length] ?? COVERS.services[0]!,
+                alt: `Work by ${professional.display_name}`,
+                width: 1200,
+                height: 800,
+              },
+            ]
+          : undefined,
+        response: rng.chance(0.4)
+          ? {
+              body: rng.pick([
+                "Thank you. The gate is still under the two-week correction window if anything moves.",
+                "Appreciated — I am around Marian Road most mornings if you need a hand.",
+                "Glad it worked out. Send a photo if the pressure drops again.",
+              ]),
+              at: daysFrom(now, -rng.int(1, 120)),
+            }
+          : null,
       });
     }
   }
