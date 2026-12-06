@@ -168,7 +168,7 @@ selected — are rendered on `/design`; a component without them is not done.
 | Group     | Components                                                                                                                                       |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Actions   | Button (6 variants × 3 sizes), IconButton (aria-label required)                                                                                  |
-| Inputs    | Input, Textarea, Select, Combobox, DatePicker, TimePicker, Calendar, Checkbox, Radio, Switch, OTPInput, PhoneInput, PasswordInput, SearchInput      |
+| Inputs    | Input, Textarea, Select, Combobox, DatePicker, TimePicker, Calendar, Checkbox, Radio, Switch, OTPInput, PhoneInput, PasswordInput, SearchInput   |
 | Selection | Chip, FilterChip, Tabs (Motion `layoutId` indicator), SegmentedControl                                                                           |
 | Signals   | Badge, DemoBadge, VerificationBadge (6 levels), VerificationSummary, IntegrityScore (ring + breakdown sheet), RatingStars, RatingInput, PriceTag |
 | Identity  | Avatar, AvatarGroup                                                                                                                              |

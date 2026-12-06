@@ -19,7 +19,9 @@ export function formatTime12(value: string | null | undefined): string {
 export function timeOptions(step = 30, extra?: string | null): string[] {
   const times: string[] = [];
   for (let minutes = 0; minutes < 24 * 60; minutes += step) {
-    times.push(`${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`);
+    times.push(
+      `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`,
+    );
   }
   // A saved value that is not on the grid (an older 08:10 opening time) must
   // still be visible and selectable rather than silently dropped.
@@ -101,15 +103,25 @@ export function TimePicker({
                 className,
               )}
             >
-              <Clock aria-hidden="true" className="size-4 shrink-0 text-ink-muted" strokeWidth={1.75} />
-              <span className="truncate tabular-nums">{value ? formatTime12(value) : "Set a time"}</span>
+              <Clock
+                aria-hidden="true"
+                className="size-4 shrink-0 text-ink-muted"
+                strokeWidth={1.75}
+              />
+              <span className="truncate tabular-nums">
+                {value ? formatTime12(value) : "Set a time"}
+              </span>
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-[264px] p-2">
             <p className="px-1 pb-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
               {formatTime12(value) || "Choose a time"}
             </p>
-            <div role="listbox" aria-label="Time" className="grid max-h-64 grid-cols-3 gap-1 overflow-y-auto">
+            <div
+              role="listbox"
+              aria-label="Time"
+              className="grid max-h-64 grid-cols-3 gap-1 overflow-y-auto"
+            >
               {options.map((time) => {
                 const selected = time === value;
                 return (
@@ -125,7 +137,9 @@ export function TimePicker({
                     className={cn(
                       "flex h-11 items-center justify-center rounded-sm text-[12px] tabular-nums",
                       "focus-visible:focus-ring focus-visible:outline-none",
-                      selected ? "bg-brand font-semibold text-white" : "text-ink hover:bg-surface-muted",
+                      selected
+                        ? "bg-brand font-semibold text-white"
+                        : "text-ink hover:bg-surface-muted",
                     )}
                   >
                     {formatTime12(time)}

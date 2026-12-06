@@ -88,7 +88,11 @@ export function DatePicker({
                 className,
               )}
             >
-              <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-ink-muted" strokeWidth={1.75} />
+              <CalendarDays
+                aria-hidden="true"
+                className="size-4 shrink-0 text-ink-muted"
+                strokeWidth={1.75}
+              />
               <span className="truncate">{value ? formatLongDate(value) : placeholder}</span>
             </button>
           </PopoverTrigger>

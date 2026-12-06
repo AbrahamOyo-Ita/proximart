@@ -40,18 +40,24 @@ describe("admin dashboard", () => {
     const byKey = new Map(kpis.map((kpi) => [kpi.key, kpi]));
 
     expect(byKey.get("users")?.total).toBe(USERS.length);
-    expect(byKey.get("phone_verified")?.total).toBe(USERS.filter((user) => user.phone_verified).length);
+    expect(byKey.get("phone_verified")?.total).toBe(
+      USERS.filter((user) => user.phone_verified).length,
+    );
     expect(byKey.get("providers")?.total).toBe(
       USERS.filter((user) => user.roles.length > 1 && user.status === "active").length,
     );
-    expect(byKey.get("open_disputes")?.total).toBe(DISPUTES.filter((dispute) => dispute.status !== "decided").length);
+    expect(byKey.get("open_disputes")?.total).toBe(
+      DISPUTES.filter((dispute) => dispute.status !== "decided").length,
+    );
     expect(byKey.get("pending_verifications")?.total).toBe(
       VERIFICATION_CASES.filter((item) => item.status === "pending").length,
     );
     expect(byKey.get("reported_listings")?.total).toBe(
       LISTINGS.filter((listing) => listing.reports > 0 && listing.status !== "removed").length,
     );
-    expect(byKey.get("open_tickets")?.total).toBe(SUPPORT_TICKETS.filter((ticket) => ticket.status !== "resolved").length);
+    expect(byKey.get("open_tickets")?.total).toBe(
+      SUPPORT_TICKETS.filter((ticket) => ticket.status !== "resolved").length,
+    );
   });
 
   it("has no service-request tile for a fixture that does not exist", () => {
@@ -65,7 +71,8 @@ describe("admin dashboard", () => {
     const { start, end } = windowStart("30d");
     const expected = PAYMENTS.filter(
       (payment) =>
-        (payment.status === "success" || payment.status === "refunded") && inWindow(payment.created_at, start, end),
+        (payment.status === "success" || payment.status === "refunded") &&
+        inWindow(payment.created_at, start, end),
     ).reduce((sum, payment) => sum + payment.amount_kobo, 0);
     expect(payVolume?.total).toBe(expected);
     expect(payVolume?.range).toBe("Last 30 days");
@@ -99,7 +106,9 @@ describe("admin dashboard", () => {
     expect(data.bookings_by_status.reduce((sum, row) => sum + row.count, 0)).toBe(bookings.length);
     expect(data.orders_by_status.reduce((sum, row) => sum + row.count, 0)).toBe(orders.length);
     for (const row of data.bookings_by_status) {
-      expect(["pending", "confirmed", "in_progress", "completed", "cancelled"]).toContain(row.status);
+      expect(["pending", "confirmed", "in_progress", "completed", "cancelled"]).toContain(
+        row.status,
+      );
     }
   });
 
@@ -108,7 +117,9 @@ describe("admin dashboard", () => {
     const { start, end } = windowStart("30d");
     for (const row of data.city_split) {
       expect(row.users).toBe(USERS.filter((user) => user.city === row.city).length);
-      expect(row.providers).toBe(USERS.filter((user) => user.city === row.city && user.roles.length > 1).length);
+      expect(row.providers).toBe(
+        USERS.filter((user) => user.city === row.city && user.roles.length > 1).length,
+      );
       expect(row.gmv_kobo).toBe(
         PAYMENTS.filter(
           (payment) =>
@@ -129,11 +140,15 @@ describe("admin dashboard", () => {
       ).length,
       "att-refunds": REFUND_REQUESTS.filter((request) => request.status === "pending").length,
       "att-stuck": PAY_TRANSACTIONS.filter((transaction) => transaction.status === "stuck").length,
-      "att-listings": LISTINGS.filter((listing) => listing.reports > 0 && listing.status !== "removed").length,
+      "att-listings": LISTINGS.filter(
+        (listing) => listing.reports > 0 && listing.status !== "removed",
+      ).length,
       "att-tickets": SUPPORT_TICKETS.filter(
         (ticket) => ticket.status !== "resolved" && new Date(ticket.sla_due_at).getTime() < NOW,
       ).length,
-      "att-claims": BUSINESS_CLAIMS.filter((claim) => claim.status === "pending" || claim.status === "needs_call").length,
+      "att-claims": BUSINESS_CLAIMS.filter(
+        (claim) => claim.status === "pending" || claim.status === "needs_call",
+      ).length,
     };
 
     expect(items.length).toBeGreaterThan(0);

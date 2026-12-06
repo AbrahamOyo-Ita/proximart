@@ -17,7 +17,9 @@ export function parseIsoDate(value: string | null | undefined): Date | null {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const [year, month, day] = value.split("-").map(Number) as [number, number, number];
   const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+    ? date
+    : null;
 }
 
 export function todayIsoDate(): string {
@@ -116,7 +118,9 @@ export function Calendar({
   onConfirm,
 }: CalendarProps) {
   const [cursor, setCursor] = useState<string>(() => value ?? initialMonth ?? todayIsoDate());
-  const [month, setMonth] = useState<string>(() => `${(value ?? initialMonth ?? todayIsoDate()).slice(0, 7)}-01`);
+  const [month, setMonth] = useState<string>(
+    () => `${(value ?? initialMonth ?? todayIsoDate()).slice(0, 7)}-01`,
+  );
   const gridRef = useRef<HTMLDivElement | null>(null);
   const monthDate = parseIsoDate(month) ?? new Date();
 
@@ -190,7 +194,10 @@ export function Calendar({
 
       <div className="grid grid-cols-7 gap-0.5" aria-hidden="true">
         {WEEKDAYS.map((day) => (
-          <span key={day} className="py-1 text-center text-[10px] font-semibold tracking-wide text-ink-muted uppercase">
+          <span
+            key={day}
+            className="py-1 text-center text-[10px] font-semibold tracking-wide text-ink-muted uppercase"
+          >
             {day}
           </span>
         ))}
@@ -232,7 +239,8 @@ export function Calendar({
                 inMonth && !isSelected && "text-ink hover:bg-surface-muted",
                 isSelected && "bg-brand font-semibold text-white",
                 isToday && !isSelected && "ring-1 ring-line-strong ring-inset",
-                isDisabled && "cursor-not-allowed text-ink-muted/40 line-through hover:bg-transparent",
+                isDisabled &&
+                  "cursor-not-allowed text-ink-muted/40 line-through hover:bg-transparent",
               )}
             >
               {date ? date.getDate() : ""}
@@ -256,7 +264,9 @@ export function Calendar({
         >
           Today
         </button>
-        {value ? <span className="text-[11px] text-ink-muted">Selected {formatLongDate(value)}</span> : null}
+        {value ? (
+          <span className="text-[11px] text-ink-muted">Selected {formatLongDate(value)}</span>
+        ) : null}
       </div>
     </div>
   );

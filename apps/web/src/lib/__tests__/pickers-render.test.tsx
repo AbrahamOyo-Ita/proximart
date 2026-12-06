@@ -28,7 +28,15 @@ describe("DatePicker", () => {
   it("refuses days outside min and max", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<DatePicker label="Start date" value="2026-12-12" min="2026-12-10" max="2026-12-20" onChange={onChange} />);
+    render(
+      <DatePicker
+        label="Start date"
+        value="2026-12-12"
+        min="2026-12-10"
+        max="2026-12-20"
+        onChange={onChange}
+      />,
+    );
 
     await user.click(screen.getByRole("button", { name: "Start date" }));
     const grid = await screen.findByRole("grid");
@@ -41,8 +49,13 @@ describe("DatePicker", () => {
   });
 
   it("shows the error message and marks the field invalid", () => {
-    render(<DatePicker label="Quote expires" value="" onChange={() => undefined} error="Pick a date" />);
-    expect(screen.getByRole("button", { name: "Quote expires" })).toHaveAttribute("aria-invalid", "true");
+    render(
+      <DatePicker label="Quote expires" value="" onChange={() => undefined} error="Pick a date" />,
+    );
+    expect(screen.getByRole("button", { name: "Quote expires" })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
     expect(screen.getByRole("alert")).toHaveTextContent("Pick a date");
   });
 });
@@ -65,7 +78,13 @@ describe("TimePicker", () => {
 
   it("names the field for assistive tech even when the label is hidden", () => {
     render(
-      <TimePicker hideLabel aria-label="Monday opens" value="08:00" onChange={() => undefined} size="sm" />,
+      <TimePicker
+        hideLabel
+        aria-label="Monday opens"
+        value="08:00"
+        onChange={() => undefined}
+        size="sm"
+      />,
     );
     expect(screen.getByRole("button", { name: "Monday opens" })).toHaveTextContent("8:00 am");
   });

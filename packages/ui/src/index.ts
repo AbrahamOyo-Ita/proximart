@@ -128,7 +128,12 @@ export {
   type CalendarProps,
 } from "./components/calendar";
 export { DatePicker, type DatePickerProps } from "./components/date-picker";
-export { TimePicker, formatTime12, timeOptions, type TimePickerProps } from "./components/time-picker";
+export {
+  TimePicker,
+  formatTime12,
+  timeOptions,
+  type TimePickerProps,
+} from "./components/time-picker";
 export { InfiniteList, type InfiniteListProps } from "./components/infinite-list";
 
 /* Overlays */
