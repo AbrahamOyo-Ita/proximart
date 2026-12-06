@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Design tokens live in the design system package, not in the app. */
+@import "../../../../packages/ui/src/styles/tokens.css";
+
+/* Tailwind must scan the design system for class names it generates. */
+@source "../../../../packages/ui/src";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Stop iOS Safari from zooming when a 16px input receives focus. */
+  @supports (-webkit-touch-callout: none) {
+    input,
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
+  }
+
+  /* Consistent, visible scrollbars on desktop only. */
+  @media (min-width: 768px) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-line-strong) transparent;
+    }
+  }
+}
+
+@layer utilities {
+  /*
+   * Admin console density.
+   *
+   * Same tokens, same type scale, tighter rhythm: 40px rows, 10px gutters,
+   * 13px table text. Staff scan hundreds of rows a day, so the console earns a
+   * denser setting than the customer app — but nothing invents a new colour.
+   */
+  .admin-console {
+    --admin-row-height: 40px;
+    --admin-cell-x: 10px;
+    --admin-table-font: 13px;
+  }
+
+  @media (max-width: 767px) {
+    .admin-console {
+      --admin-row-height: 48px;
+    }
+  }
+
+  /* Page gutter: 16px on a 360px phone, wider as the screen grows. */
+  .pm-container {
+    width: 100%;
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .pm-container {
+      padding-inline: 24px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .pm-container {
+      padding-inline: 32px;
+    }
+  }
+
+  /* Safe-area padding for the phone tab bar and floating actions. */
+  .pm-safe-bottom {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .pm-hero-glow {
+    background-image: var(--hero-glow);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Hero slide indicator
+   A 1.5px track that fills over one autoplay cycle. CSS (not JS) so pausing is
+   free: animation-play-state freezes exactly where the eye left it.
+   -------------------------------------------------------------------------- */
+@keyframes pm-hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.pm-hero-progress {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background-color: var(--brand-teal);
+  animation-name: pm-hero-progress;
+  animation-duration: 6500ms;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-hero-progress {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Print                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/*
+   A poster and an invoice are the only things worth printing, so `printNode()`
+   marks one subtree and the rest of the app leaves the page. Plain ⌘P still
+   works: the header, rail, tab bar and footer carry `pm-print-hide`.
+*/
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  .pm-print-hide,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  /* A dialog is centred and clipped on screen; on paper it is just a box. */
+  body.pm-printing [role="dialog"] {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  body.pm-printing * {
+    visibility: hidden;
+  }
+
+  body.pm-printing .pm-print-area,
+  body.pm-printing .pm-print-area * {
+    visibility: visible;
+  }
+
+  body.pm-printing .pm-print-area {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  a[href]::after {
+    content: "";
+  }
+}

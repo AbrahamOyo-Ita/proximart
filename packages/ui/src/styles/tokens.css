@@ -1,0 +1,309 @@
+/* ==========================================================================
+   Proximart design tokens
+   Single source of truth for colour, type, spacing, radius, shadow and motion.
+   Every value below becomes a CSS custom property and a Tailwind v4 utility.
+   Never hard-code a hex value in a component. See docs/design-system.md.
+   ========================================================================== */
+
+@theme {
+  /* ---------------------------------------------------------------------
+     Colour — brand palette
+     Teal scale is generated from the brand teal #0E4937 (step 600).
+     --------------------------------------------------------------------- */
+  --color-teal-50: #eef6f2;
+  --color-teal-100: #d6e9df;
+  --color-teal-200: #aed3c3;
+  --color-teal-300: #7fb8a2;
+  --color-teal-400: #4f9a80;
+  --color-teal-500: #2a7a62;
+  --color-teal-600: #0e4937;
+  --color-teal-700: #0a3a2c;
+  --color-teal-800: #072b21;
+  --color-teal-900: #041c15;
+
+  --color-lime-50: #f2fbe4;
+  --color-lime-100: #e2f6c6;
+  --color-lime-200: #c6ed92;
+  --color-lime-300: #a4e055;
+  --color-lime-400: #8ad01f;
+  --color-lime-500: #72bf00;
+  --color-lime-600: #5a9800;
+  --color-lime-700: #446f00;
+  --color-lime-800: #2f4d00;
+  --color-lime-900: #1b2d00;
+
+  --color-orange-50: #fff3ec;
+  --color-orange-100: #ffe1d1;
+  --color-orange-200: #ffc1a6;
+  --color-orange-300: #ff9a70;
+  --color-orange-400: #ff7c3d;
+  --color-orange-500: #ff5d00;
+  --color-orange-600: #d94c00;
+  --color-orange-700: #b03d00;
+  --color-orange-800: #7f2c00;
+  --color-orange-900: #4d1b00;
+
+  --color-beige-50: #fef9f2;
+  --color-beige-100: #fdf3e6;
+  --color-beige-200: #fbe9d1;
+  --color-beige-300: #f5d5ab;
+  --color-beige-400: #eebd83;
+  --color-beige-500: #e0a05c;
+
+  /* ---------------------------------------------------------------------
+     Colour — semantic surface + text aliases
+     Components use these utilities: bg-canvas, bg-surface, text-ink, etc.
+     --------------------------------------------------------------------- */
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--text);
+  --color-ink-muted: var(--text-muted);
+  --color-line: var(--border);
+  /* Control boundaries must clear WCAG 1.4.11 (3:1). #E3E7E2 is decorative
+     only (cards, dividers); interactive borders use line-strong. */
+  --color-line-strong: #6e7a73;
+
+  --color-brand: var(--brand-teal);
+  --color-brand-pressed: var(--brand-teal-700);
+  --color-brand-soft: var(--color-teal-50);
+  --color-lime: var(--brand-lime);
+  --color-lime-soft: var(--color-lime-100);
+  --color-accent: var(--brand-orange);
+  --color-accent-soft: var(--color-orange-50);
+  --color-beige: var(--brand-beige);
+
+  /* Status. Each has a -soft surface and an -ink readable foreground. */
+  --color-success: #0f7b4f;
+  --color-success-soft: #e6f5ec;
+  --color-success-ink: #0a5a39;
+  --color-warning: #a45b00;
+  --color-warning-soft: #fdf3e2;
+  --color-warning-ink: #7a4300;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeceb;
+  --color-danger-ink: #8a1a12;
+  --color-info: #1a4fb4;
+  --color-info-soft: #eaf0fd;
+  --color-info-ink: #143d8a;
+
+  /* ---------------------------------------------------------------------
+     Typography — Inter for UI, Bricolage Grotesque 700 for display only
+     --------------------------------------------------------------------- */
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), Georgia, serif;
+
+  --text-display: clamp(2.25rem, 1.35rem + 4vw, 3.5rem); /* 36px @360 -> 56px */
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+
+  --text-h1: clamp(1.75rem, 1.25rem + 2.2vw, 2.5rem); /* 28px @360 -> 40px */
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 700;
+
+  --text-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2rem); /* 24px @360 -> 32px */
+  --text-h2--line-height: 1.19;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 600;
+
+  --text-h3: 1.5rem; /* 24 / 30 */
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+
+  --text-title: 1.25rem; /* 20 / 28 */
+  --text-title--line-height: 1.4;
+  --text-title--letter-spacing: -0.005em;
+  --text-title--font-weight: 600;
+
+  --text-body-lg: 1.125rem; /* 18 / 28 */
+  --text-body-lg--line-height: 1.555;
+  --text-body-lg--font-weight: 400;
+
+  --text-body: 1rem; /* 16 / 24 */
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
+
+  --text-body-sm: 0.875rem; /* 14 / 20 */
+  --text-body-sm--line-height: 1.43;
+  --text-body-sm--font-weight: 400;
+
+  --text-caption: 0.75rem; /* 12 / 16 */
+  --text-caption--line-height: 1.33;
+  --text-caption--font-weight: 500;
+
+  /* ---------------------------------------------------------------------
+     Spacing — 4 8 12 16 20 24 32 40 48 64 80 96 (Tailwind 4px base grid)
+     --------------------------------------------------------------------- */
+  --spacing: 0.25rem;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+
+  /* Shadows — only two, both very soft */
+  --shadow-sm: 0 1px 2px 0 rgb(16 26 20 / 0.04), 0 1px 3px 0 rgb(16 26 20 / 0.06);
+  --shadow-md: 0 4px 8px -2px rgb(16 26 20 / 0.06), 0 12px 24px -6px rgb(16 26 20 / 0.1);
+  --shadow-none: 0 0 #0000;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Container */
+  --container-content: 1180px;
+  --container-wide: 1440px;
+}
+
+/* --------------------------------------------------------------------------
+   Raw brand tokens, named exactly as the brand spec names them.
+   These are what non-Tailwind consumers (SVG illustrations, manifest, email
+   templates) read. They alias the @theme values so there is one source.
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --brand-teal: var(--color-teal-600);
+  --brand-teal-700: var(--color-teal-700);
+  --brand-lime: var(--color-lime-500);
+  --brand-orange: var(--color-orange-500);
+  --brand-beige: var(--color-beige-200);
+
+  --bg: #f7f8f6;
+  --surface: #ffffff;
+  --surface-muted: #f1f3ef;
+
+  --text: #101a14;
+  --text-muted: #5e6862;
+  --border: #e3e7e2;
+
+  /* Focus ring.
+     The brand spec asks for brand-lime at 60% with a 2px offset. Measured, that
+     ring is 1.52:1 on white — below WCAG 1.4.11's 3:1 for focus indicators. So
+     the lime at 60% is kept as the soft halo and paired with a 2px teal line,
+     which measures 10.36:1 on white and 8.72:1 on beige. Same colour story,
+     accessible in every pairing. See docs/design-system.md. */
+  --focus-ring-color: color-mix(in oklab, var(--brand-lime) 60%, transparent);
+  --focus-ring-line: var(--color-teal-600);
+  --focus-ring-offset: 2px;
+  --focus-ring-width: 2px;
+  --focus-halo: 0 0 0 6px var(--focus-ring-color);
+
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 450ms;
+
+  --header-height: 72px;
+  --tab-bar-height: 64px;
+  --rail-width: 248px;
+
+  /* One very subtle radial glow, used only behind the hero image. */
+  --hero-glow: radial-gradient(
+    60% 60% at 70% 30%,
+    color-mix(in oklab, var(--brand-lime) 18%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Base layer
+   -------------------------------------------------------------------------- */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Kill the 300ms tap delay and ugly tap highlight on mobile */
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-line);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: var(--focus-halo);
+    border-radius: inherit;
+  }
+
+  /* Reduced motion is honoured globally as a last-resort net; components also
+     use the useReducedMotion() helper for framer-level animation. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Utilities
+   -------------------------------------------------------------------------- */
+@utility focus-ring {
+  outline: var(--focus-ring-width) solid var(--focus-ring-line);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--focus-halo);
+}
+
+/* For focus rings that sit on a teal or dark surface. */
+@utility focus-ring-inverse {
+  outline: var(--focus-ring-width) solid var(--color-surface);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: 0 0 0 6px var(--focus-ring-color);
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility text-pretty {
+  text-wrap: pretty;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars on horizontal carousels while keeping them scrollable. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
