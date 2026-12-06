@@ -11,6 +11,37 @@ import {
 } from "./common";
 import { verificationLevelSchema } from "./identity";
 
+/** A fixed-price bundle: "Full house rewire — ₦85,000, parts included". */
+export const servicePackageSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  price_kobo: koboSchema,
+  includes: z.array(z.string()).optional(),
+});
+export type ServicePackage = z.infer<typeof servicePackageSchema>;
+
+/** One row of the weekly strip. `null` hours means closed that day. */
+export const availabilityDaySchema = z.object({
+  day: z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]),
+  from: z.string().nullable(),
+  to: z.string().nullable(),
+});
+export type AvailabilityDay = z.infer<typeof availabilityDaySchema>;
+
+/** Opening hours for a place or store, keyed by weekday. */
+export const weekHoursSchema = z.object({
+  mon: z.object({ open: z.string(), close: z.string() }).nullable(),
+  tue: z.object({ open: z.string(), close: z.string() }).nullable(),
+  wed: z.object({ open: z.string(), close: z.string() }).nullable(),
+  thu: z.object({ open: z.string(), close: z.string() }).nullable(),
+  fri: z.object({ open: z.string(), close: z.string() }).nullable(),
+  sat: z.object({ open: z.string(), close: z.string() }).nullable(),
+  sun: z.object({ open: z.string(), close: z.string() }).nullable(),
+});
+export type WeekHours = z.infer<typeof weekHoursSchema>;
+
+
 export const professionalCategorySchema = z.enum([
   "electrician",
   "plumber",
@@ -154,6 +185,8 @@ export const usedItemSchema = z.object({
   views: z.int().nonnegative(),
   is_demo: demoFlagSchema,
   created_at: isoDateSchema,
+  /** Used items must say what is wrong with them. Empty means "nothing known". */
+  known_faults: z.array(z.string()).optional(),
   /** A used item is a product with a condition grade. This discriminator lets
    *  the cart and order tables hold both without a nullable shotgun. */
   item_kind: z.literal("used"),
@@ -193,6 +226,12 @@ export const rentalItemSchema = z.object({
   verification: z.array(verificationLevelSchema),
   integrity_score: scoreSchema,
   is_demo: demoFlagSchema,
+  price_per_hour_kobo: koboSchema.nullable().optional(),
+  price_per_week_kobo: koboSchema.nullable().optional(),
+  rules: z.array(z.string()).optional(),
+  damage_policy: z.string().optional(),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
 });
 
 export const spaceTypeSchema = z.enum(["short_let", "event_hall", "studio", "co_working"]);
@@ -219,6 +258,12 @@ export const spaceSchema = z.object({
   verification: z.array(verificationLevelSchema),
   instant_book: z.boolean(),
   is_demo: demoFlagSchema,
+  house_rules: z.array(z.string()).optional(),
+  cancellation_policy: z.string().optional(),
+  cleaning_fee_kobo: koboSchema.optional(),
+  min_nights: z.int().positive().optional(),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
 });
 
 export const placeCategorySchema = z.enum([
@@ -253,6 +298,11 @@ export const placeSchema = z.object({
   phone: z.string(),
   image_url: z.string(),
   is_demo: demoFlagSchema,
+  whatsapp: z.string().optional(),
+  website: z.string().optional(),
+  week_hours: weekHoursSchema.optional(),
+  claimed: z.boolean().optional(),
+  images: z.array(imageSchema).optional(),
 });
 
 export type Service = z.infer<typeof serviceSchema>;

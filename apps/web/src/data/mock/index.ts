@@ -26,6 +26,17 @@ import {
 import type { Repositories } from "../types";
 import { mockAuthRepo, mockOnboardingRepo } from "./auth";
 import { buildIntegrityBreakdown } from "./integrity";
+import {
+  mockBookingsRepo,
+  mockChatRepo,
+  mockCustomerRepo,
+  mockDisputesRepo,
+  mockNotificationsRepo,
+  mockOrdersRepo,
+  mockRequestsRepo,
+  mockSearchRepo,
+} from "./customer";
+import { mockBillsRepo } from "./pay";
 import { matchesQuery as matchQuery, paginate, simulate } from "./utils";
 import {
   AREAS,
@@ -33,7 +44,6 @@ import {
   BOOKINGS,
   CITIES,
   CONVERSATIONS,
-  DEMO_USER_IDS,
   MESSAGES,
   NOTIFICATIONS,
   ORDERS,
@@ -277,6 +287,10 @@ export const mockRepositories: Repositories = {
             b.rating - a.rating,
         ).slice(0, limit);
       }),
+    listServices: (professionalId) =>
+      simulate(
+        () => PROFESSIONALS.find((professional) => professional.id === professionalId)?.services ?? [],
+      ),
   },
 
   stores: {
@@ -292,6 +306,19 @@ export const mockRepositories: Repositories = {
         return paginate(rows, filters.cursor, filters.limit);
       }),
     getBySlug: (slug) => simulate(() => STORES.find((store) => store.slug === slug) ?? null),
+    listDeals: (storeId) => simulate(() => readDeals(storeId)),
+    isFollowing: (storeId) => simulate(() => readFollows().includes(storeId), { latency: 120 }),
+    setFollowing: (storeId, following) =>
+      simulate(
+        () => {
+          const next = new Set(readFollows());
+          if (following) next.add(storeId);
+          else next.delete(storeId);
+          writeFollows([...next]);
+          return following;
+        },
+        { latency: 260 },
+      ),
   },
 
   products: {
@@ -358,6 +385,18 @@ export const mockRepositories: Repositories = {
     getUsedBySlug: (slug) => simulate(() => USED_ITEMS.find((item) => item.slug === slug) ?? null),
     listForStore: (storeId, limit) =>
       simulate(() => PRODUCTS.filter((product) => product.store_id === storeId).slice(0, limit)),
+    listSimilar: (slug, limit) =>
+      simulate(() => {
+        const source = PRODUCTS.find((product) => product.slug === slug);
+        const rows = PRODUCTS.filter(
+          (product) =>
+            product.slug !== slug &&
+            (!source || product.category === source.category || product.store_id === source.store_id),
+        );
+        return sortBy(rows, (a, b) => b.rating - a.rating).slice(0, limit);
+      }),
+    listFromSeller: (sellerId, limit) =>
+      simulate(() => USED_ITEMS.filter((item) => item.seller_id === sellerId).slice(0, limit)),
   },
 
   rentals: {
@@ -382,6 +421,7 @@ export const mockRepositories: Repositories = {
         return paginate(rows, filters.cursor, filters.limit);
       }),
     getBySlug: (slug) => simulate(() => RENTALS.find((rental) => rental.slug === slug) ?? null),
+    listBookedDates: (id) => simulate(() => bookedDatesFor(`rental:${id}`)),
   },
 
   spaces: {
@@ -406,6 +446,7 @@ export const mockRepositories: Repositories = {
         return paginate(rows, filters.cursor, filters.limit);
       }),
     getBySlug: (slug) => simulate(() => SPACES.find((space) => space.slug === slug) ?? null),
+    listBookedDates: (id) => simulate(() => bookedDatesFor(`space:${id}`)),
   },
 
   places: {
@@ -422,6 +463,19 @@ export const mockRepositories: Repositories = {
         return paginate(rows, filters.cursor, filters.limit);
       }),
     getBySlug: (slug) => simulate(() => PLACES.find((place) => place.slug === slug) ?? null),
+    claim: (placeId, input) =>
+      simulate(
+        () => {
+          claimStore.set(placeId, input.name);
+          return { status: "pending" as const, review_days: 2 };
+        },
+        { latency: 700 },
+      ),
+    suggestEdit: (placeId, input: string) =>
+      simulate(() => {
+        suggestions.push({ placeId, note: input });
+        return { status: "received" as const, reference: `PM-E${suggestions.length}${placeId.slice(-2)}` };
+      }),
   },
 
   deals: {
@@ -435,17 +489,7 @@ export const mockRepositories: Repositories = {
       ),
   },
 
-  bills: {
-    list: (filters) =>
-      simulate(() =>
-        BILL_PRODUCTS.filter((product) => {
-          if (filters.category && product.category !== filters.category) return false;
-          if (filters.provider && product.provider !== filters.provider) return false;
-          return true;
-        }),
-      ),
-    get: (id) => simulate(() => BILL_PRODUCTS.find((product) => product.id === id) ?? null),
-  },
+  bills: mockBillsRepo,
 
   reviews: {
     listForSubject: (subject, subjectId, limit = 6) =>
@@ -506,54 +550,78 @@ export const mockRepositories: Repositories = {
     clear: () => simulate(() => writeCart([]), { latency: 180 }),
   },
 
-  bookings: {
-    listMine: () =>
-      simulate(() =>
-        sortBy(
-          BOOKINGS.filter((booking) => booking.customer_id === DEMO_USER_IDS.customer),
-          (a, b) => b.scheduled_for.localeCompare(a.scheduled_for),
-        ),
-      ),
-    get: (id) => simulate(() => BOOKINGS.find((booking) => booking.id === id) ?? null),
-  },
+  bookings: mockBookingsRepo,
 
-  orders: {
-    listMine: () =>
-      simulate(() =>
-        sortBy(
-          ORDERS.filter((order) => order.customer_id === DEMO_USER_IDS.customer),
-          (a, b) => b.placed_at.localeCompare(a.placed_at),
-        ),
-      ),
-  },
+  orders: mockOrdersRepo,
 
-  requests: {
-    listMine: () => simulate(() => SERVICE_REQUESTS),
-    listQuotes: (requestId) =>
-      simulate(() => QUOTES.filter((quote) => quote.request_id === requestId)),
-  },
+  requests: mockRequestsRepo,
 
-  conversations: {
-    list: () =>
-      simulate(() =>
-        sortBy(CONVERSATIONS, (a, b) => b.last_message_at.localeCompare(a.last_message_at)),
-      ),
-    listMessages: (conversationId) =>
-      simulate(() =>
-        sortBy(
-          MESSAGES.filter((message) => message.conversation_id === conversationId),
-          (a, b) => a.sent_at.localeCompare(b.sent_at),
-        ),
-      ),
-  },
+  conversations: mockChatRepo,
 
-  notifications: {
-    list: () =>
-      simulate(() => sortBy(NOTIFICATIONS, (a, b) => b.created_at.localeCompare(a.created_at))),
-    unreadCount: () =>
-      simulate(() => NOTIFICATIONS.filter((item) => !item.read).length, { latency: 150 }),
-  },
+  notifications: mockNotificationsRepo,
+
+  disputes: mockDisputesRepo,
+  search: mockSearchRepo,
+  customer: mockCustomerRepo,
 };
+
+/* -------------------------------------------------------------------------- */
+/* Small, user-owned bits of state                                            */
+/* -------------------------------------------------------------------------- */
+
+const FOLLOWS_KEY = "proximart.follows.v1";
+
+function readFollows(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(FOLLOWS_KEY);
+    return raw ? (JSON.parse(raw) as string[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeFollows(ids: string[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(FOLLOWS_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore
+  }
+}
+
+function readDeals(storeId: string): Deal[] {
+  const store = STORES.find((entry) => entry.id === storeId);
+  if (!store) return [];
+  return DEALS.filter((deal) => deal.merchant_name === store.name).slice(0, 4).length
+    ? DEALS.filter((deal) => deal.merchant_name === store.name).slice(0, 4)
+    : DEALS.slice(0, 3);
+}
+
+/**
+ * Booked dates are derived, never random-per-render: the same rental always has
+ * the same busy days, which is what a calendar needs to be believable.
+ */
+function bookedDatesFor(seed: string): string[] {
+  let hash = 0;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) % 100_000;
+  }
+  const dates: string[] = [];
+  for (let day = 1; day <= 60; day += 1) {
+    const value = (hash + day * 37) % 13;
+    if (value < 2) dates.push(dayFromDemo(day));
+  }
+  return dates;
+}
+
+function dayFromDemo(offset: number): string {
+  const base = new Date("2026-12-06T09:00:00.000Z").getTime();
+  return new Date(base + offset * 86_400_000).toISOString().slice(0, 10);
+}
+
+const claimStore = new Map<string, string>();
+const suggestions: { placeId: string; [key: string]: unknown }[] = [];
 
 /** Handy for the /design route and for tests that need sample entities. */
 export const fixtures = {
