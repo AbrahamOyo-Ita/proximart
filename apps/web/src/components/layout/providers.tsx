@@ -12,6 +12,18 @@ import { MotionConfig } from "motion/react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { RepoError } from "@proximart/shared";
+import dynamic from "next/dynamic";
+
+/* Both panels are useless until someone clicks, so neither is in the first
+   load. They stream in on demand, already mounted once for the whole app. */
+const AuthSheet = dynamic(
+  () => import("@/components/auth/auth-sheet").then((mod) => mod.AuthSheet),
+  { ssr: false },
+);
+const CartDrawer = dynamic(
+  () => import("@/components/cart/cart-drawer").then((mod) => mod.CartDrawer),
+  { ssr: false },
+);
 
 /**
  * One provider stack for the whole app, in the order that matters:
@@ -56,6 +68,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
             )}
           >
             {children}
+            {/* Mounted once for the whole app. Both portal their content only
+                when opened, so they cost nothing until someone uses them. */}
+            <AuthSheet />
+            <CartDrawer />
             <AppOfflineBanner />
             <Toaster />
           </LinkProvider>

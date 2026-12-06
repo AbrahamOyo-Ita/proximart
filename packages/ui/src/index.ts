@@ -96,6 +96,7 @@ export {
   type PlaceCardProps,
   type StoreCardProps,
 } from "./components/listing-cards";
+export { DealCard, type DealCardProps } from "./components/deal-card";
 export { Skeleton, SkeletonText } from "./components/skeleton";
 export {
   ProfessionalCardSkeleton,

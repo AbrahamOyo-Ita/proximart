@@ -1,3 +1,4 @@
+import { DEMO_NOW } from "./random";
 import { bandForScore, type IntegrityBreakdown, type IntegrityComponent } from "@proximart/shared";
 
 /**
@@ -63,7 +64,7 @@ function offsetFor(seed: string, key: string): number {
 export function buildIntegrityBreakdown(
   subjectId: string,
   score: number,
-  updatedAt = "2026-11-15T09:00:00.000Z",
+  updatedAt = DEMO_NOW,
 ): IntegrityBreakdown {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const balancing = WEIGHTS[1]!;

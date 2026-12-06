@@ -11,7 +11,7 @@ import type {
 } from "@proximart/shared";
 import { PRODUCTS, STORES } from "./catalog";
 import { PROFESSIONALS } from "./professionals";
-import { createIdFactory, createRng, daysFrom } from "../random";
+import { DEMO_NOW, createIdFactory, createRng, daysFrom } from "../random";
 
 /**
  * Seeded activity for the signed-in customer. These are the records the
@@ -26,7 +26,7 @@ export const DEMO_USER_IDS = {
   admin: "99999999-9999-4999-8999-999999999904",
 } as const;
 
-const now = "2026-11-15T09:00:00.000Z";
+const now = DEMO_NOW;
 
 const REVIEW_AUTHORS = [
   "Blessing Akpan",

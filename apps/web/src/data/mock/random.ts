@@ -4,6 +4,14 @@
  * meaningful. Never use Math.random() in seed data.
  */
 
+/**
+ * The demo world's "now". Every seeded date is derived from this one constant so
+ * the mock dataset is identical on the server, in the browser and in tests —
+ * and so the demo stays coherent: deals are live, bookings are upcoming.
+ * Change this single value to move the whole demo timeline.
+ */
+export const DEMO_NOW = "2026-12-06T09:00:00.000Z";
+
 export function mulberry32(seed: number): () => number {
   let state = seed >>> 0;
   return () => {

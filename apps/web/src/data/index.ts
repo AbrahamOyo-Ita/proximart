@@ -26,4 +26,5 @@ export const repositories: Repositories = selectRepositories();
 
 export type { Repositories } from "./types";
 export { dataConfig } from "./config";
+export { DEMO_DATE, dealCountdown, nextFreeWeekend } from "./demo-clock";
 export { fixtures } from "./mock";

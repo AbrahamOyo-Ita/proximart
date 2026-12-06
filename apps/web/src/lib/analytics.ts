@@ -11,6 +11,8 @@ export type AnalyticsEvent =
   | { name: "page_view"; path: string }
   | { name: "city_changed"; city: string; area?: string }
   | { name: "search_opened" }
+  | { name: "search_submitted"; surface: string; term_length: number }
+  | { name: "hero_slide_viewed"; index: number }
   | { name: "listing_viewed"; kind: string; id: string }
   | { name: "add_to_cart"; product_id: string; quantity: number }
   | { name: "begin_checkout"; item_count: number; total_kobo: number }

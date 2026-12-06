@@ -1,43 +1,63 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
-import { Hero } from "@/components/home/hero";
-import { CategoryGrid } from "@/components/home/category-grid";
-import { TrustBand } from "@/components/home/trust-band";
-import { DealsRail } from "@/components/home/deals-rail";
-import { FeaturedProfessionals } from "@/components/home/featured-professionals";
-import Link from "next/link";
+import { HeroCarousel } from "@/components/hero/hero-carousel";
+import { HERO_SLIDES } from "@/components/hero/hero-slides";
+import { HeroSearchField } from "@/components/search/search-field";
+import { HomeBrowse } from "@/components/home/home-browse";
+import { CitySwitcher } from "@/components/layout/city-switcher";
+import { parseFilters, parseTab } from "@/lib/home-params";
 
 export const metadata: Metadata = {
-  title: "Proximart — Calabar & Uyo, verified and delivered",
+  title: "Proximart — verified services, marketplace and bills in Calabar & Uyo",
+  description:
+    "Find verified electricians and plumbers, buy and sell used items, rent gear, book spaces and pay bills in Calabar and Uyo. Every price in naira, every provider checked.",
 };
 
-export default function HomePage() {
+/**
+ * The home page.
+ *
+ * A server shell that knows the URL: the tab and filters are parsed here, so the
+ * first paint is the state the address bar describes — no spinner, no layout
+ * shift, no hydration mismatch. Everything interactive below is a client island.
+ *
+ * The hero photographs are checked on disk. While they are missing the carousel
+ * renders its designed placeholder instead of a broken `<img>`, and this one
+ * check is all that has to change when the shoot lands.
+ */
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === "string") query.set(key, value);
+    else if (Array.isArray(value) && value[0]) query.set(key, value[0]);
+  }
+
+  const heroImages = Object.fromEntries(
+    HERO_SLIDES.map((slide) => [
+      slide.id,
+      existsSync(path.join(process.cwd(), "public", slide.image.src)),
+    ]),
+  );
+
   return (
     <>
-      <Hero />
-      <CategoryGrid />
-      <FeaturedProfessionals />
-      <TrustBand />
-      <DealsRail />
+      <HeroCarousel heroImages={heroImages} />
 
-      <section className="pm-container pb-10">
-        <div className="flex flex-col items-start gap-4 rounded-xl bg-brand px-6 py-8 text-white md:flex-row md:items-center md:justify-between md:px-10">
-          <div className="flex max-w-xl flex-col gap-2">
-            <h2 className="text-h3 font-semibold text-balance">
-              Sell, fix, host or deliver — get paid through Proximart.
-            </h2>
-            <p className="text-body-sm text-white/85">
-              Professionals, vendors and hosts keep 92% per job. Verification is free; the Integrity
-              Score is earned.
-            </p>
-          </div>
-          <Link
-            href="/sign-up"
-            className="inline-flex h-12 shrink-0 items-center rounded-md bg-lime-500 px-5 text-body font-semibold text-ink hover:bg-lime-400 focus-visible:focus-ring-inverse focus-visible:outline-none"
-          >
-            Create a seller account
-          </Link>
+      {/* Phones get the search directly under the hero, with the city switcher
+          beside it — the header drops the location control below `lg`. */}
+      <div className="pm-container flex items-center gap-2 pt-3 lg:hidden">
+        <CitySwitcher compact />
+        <div className="min-w-0 flex-1">
+          <HeroSearchField />
         </div>
-      </section>
+      </div>
+
+      <HomeBrowse tab={parseTab(query.get("tab"))} filters={parseFilters(query)} />
     </>
   );
 }

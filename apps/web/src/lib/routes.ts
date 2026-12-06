@@ -42,3 +42,14 @@ export function buildDemoHref(kind: ExploreTab, slug: string): string {
   void slug;
   return exploreHref(kind);
 }
+
+/** Search results route. Query is encoded, never interpolated raw. */
+export function searchHref(query: string): string {
+  const trimmed = query.trim();
+  return trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search";
+}
+
+/** Sign-up with a preselected seller role, used by the "Earn" band. */
+export function signUpHref(role: "professional" | "vendor" | "host" | "seller"): string {
+  return `/sign-up?role=${role}`;
+}

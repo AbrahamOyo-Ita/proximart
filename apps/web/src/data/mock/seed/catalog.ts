@@ -1,7 +1,7 @@
 import type { Product, Store, StoreCategory, UsedItem, VerificationLevel } from "@proximart/shared";
 import { AREAS, CITIES } from "./geo";
 import { COVERS } from "../media";
-import { createIdFactory, createRng, daysFrom, slugify } from "../random";
+import { DEMO_NOW, createIdFactory, createRng, daysFrom, slugify } from "../random";
 
 /**
  * Twelve stores and sixty products (44 new, 16 pre-owned) plus twenty
@@ -987,7 +987,7 @@ function verificationForStore(rng: ReturnType<typeof createRng>): VerificationLe
 function buildCatalog(): { stores: Store[]; products: Product[]; usedItems: UsedItem[] } {
   const rng = createRng(77_310_004);
   const nextId = createIdFactory(55_004_221);
-  const now = "2026-11-15T09:00:00.000Z";
+  const now = DEMO_NOW;
 
   const stores: Store[] = STORE_SEEDS.map((seed, index) => {
     const area = AREAS.find((candidate) => candidate.slug === seed.area);

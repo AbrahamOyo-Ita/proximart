@@ -1,4 +1,5 @@
 import { env } from "@/lib/env";
+import { DEMO_NOW } from "./mock/random";
 
 /**
  * Mock network characteristics. Latency and failures are here, not sprinkled in
@@ -13,7 +14,7 @@ export const dataConfig = {
   failureRate: env.mockFailureRate,
   showDemoBadge: env.showDemoBadge,
   /** Fixed clock so seeded dates never drift between server and client. */
-  now: "2026-11-15T09:00:00.000Z",
+  now: DEMO_NOW,
 } as const;
 
 export type DataConfig = typeof dataConfig;

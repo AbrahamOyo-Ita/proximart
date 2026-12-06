@@ -60,3 +60,36 @@
     background-image: var(--hero-glow);
   }
 }
+
+/* --------------------------------------------------------------------------
+   Hero slide indicator
+   A 1.5px track that fills over one autoplay cycle. CSS (not JS) so pausing is
+   free: animation-play-state freezes exactly where the eye left it.
+   -------------------------------------------------------------------------- */
+@keyframes pm-hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.pm-hero-progress {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background-color: var(--brand-teal);
+  animation-name: pm-hero-progress;
+  animation-duration: 6500ms;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-hero-progress {
+    animation: none;
+    transform: scaleX(1);
+  }
+}

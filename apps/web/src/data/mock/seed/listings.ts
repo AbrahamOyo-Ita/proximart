@@ -7,7 +7,7 @@ import type {
 } from "@proximart/shared";
 import { AREAS, CITIES } from "./geo";
 import { COVERS } from "../media";
-import { createIdFactory, createRng, daysFrom, slugify } from "../random";
+import { DEMO_NOW, createIdFactory, createRng, daysFrom, slugify } from "../random";
 
 /** Twenty-five rentals and twenty bookable spaces. */
 
@@ -705,7 +705,7 @@ function verificationForVendor(rng: ReturnType<typeof createRng>): VerificationL
 function buildListings(): { rentals: RentalItem[]; spaces: Space[] } {
   const rng = createRng(4_242_042);
   const nextId = createIdFactory(31_100_554);
-  const now = "2026-11-15T09:00:00.000Z";
+  const now = DEMO_NOW;
 
   const rentals: RentalItem[] = RENTAL_SEEDS.map((seed, index) => {
     const area = AREAS.find((candidate) => candidate.slug === seed.area);

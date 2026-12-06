@@ -1,12 +1,12 @@
 import type { BillProduct, Deal } from "@proximart/shared";
 import { COVERS } from "../media";
-import { createIdFactory, daysFrom } from "../random";
+import { DEMO_NOW, createIdFactory, daysFrom } from "../random";
 
 /** Fifteen merchant deals. Every one names the merchant and the conditions. */
 
 export function buildDeals(): Deal[] {
   const nextId = createIdFactory(70_770_001);
-  const now = "2026-11-15T09:00:00.000Z";
+  const now = DEMO_NOW;
 
   const seeds: Omit<Deal, "id" | "is_demo">[] = [
     {

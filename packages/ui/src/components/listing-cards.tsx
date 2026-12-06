@@ -120,6 +120,8 @@ export type ProfessionalCardProps = {
   onFavorite?: (id: string) => void;
   isFavorite?: boolean;
   showDemoBadge?: boolean;
+  /** Small overlay label, e.g. "New provider". Rendered above the media area. */
+  badge?: ReactNode;
   className?: string;
 };
 
@@ -131,6 +133,7 @@ export function ProfessionalCard({
   onFavorite,
   isFavorite = false,
   showDemoBadge,
+  badge,
   className,
 }: ProfessionalCardProps) {
   const Link = useLinkRenderer();
@@ -144,6 +147,13 @@ export function ProfessionalCard({
       )}
     >
       <DemoFlag show={showDemoBadge && professional.is_demo} />
+      {badge ? (
+        <span className="absolute top-3 right-3 z-10">
+          <Badge tone="lime" size="sm">
+            {badge}
+          </Badge>
+        </span>
+      ) : null}
       <div className="flex items-start gap-3 p-4">
         <Avatar
           name={professional.display_name}
@@ -231,6 +241,10 @@ export type ProductCardProps = {
   isFavorite?: boolean;
   showDemoBadge?: boolean;
   onAddToCart?: (id: string) => void;
+  /** Used listings are negotiated, not added to a cart. */
+  onMakeOffer?: (id: string) => void;
+  /** Extra badge stacked under the condition badge, e.g. "New arrival". */
+  mediaBadge?: ReactNode;
   className?: string;
 };
 
@@ -241,6 +255,8 @@ export function ProductCard({
   isFavorite = false,
   showDemoBadge,
   onAddToCart,
+  onMakeOffer,
+  mediaBadge,
   className,
 }: ProductCardProps) {
   const Link = useLinkRenderer();
@@ -276,6 +292,7 @@ export function ProductCard({
               Deal
             </Badge>
           ) : null}
+          {mediaBadge}
         </div>
         {onFavorite ? (
           <button
@@ -317,7 +334,16 @@ export function ProductCard({
           <PriceTag priceKobo={price} compareAtKobo={compare} showDiscount size="md" />
           <div className="flex items-center justify-between gap-2">
             <RatingStars value={rating} count={reviewCount} size="sm" showValue={false} />
-            {onAddToCart && stock > 0 ? (
+            {isUsed && onMakeOffer ? (
+              <button
+                type="button"
+                onClick={() => onMakeOffer(product.id)}
+                className="relative z-10 flex h-9 items-center gap-1 rounded-sm px-2 text-caption font-medium text-brand hover:bg-teal-50"
+              >
+                Make an offer
+              </button>
+            ) : null}
+            {!isUsed && onAddToCart && stock > 0 ? (
               <button
                 type="button"
                 onClick={() => onAddToCart(product.id)}
@@ -405,10 +431,19 @@ export type SpaceCardProps = {
   href: string;
   areaLabel?: string;
   showDemoBadge?: boolean;
+  /** e.g. "Free Sat 12 – Sun 13" — availability comes from the booking calendar. */
+  availabilityLabel?: string;
   className?: string;
 };
 
-export function SpaceCard({ space, href, areaLabel, showDemoBadge, className }: SpaceCardProps) {
+export function SpaceCard({
+  space,
+  href,
+  areaLabel,
+  showDemoBadge,
+  availabilityLabel,
+  className,
+}: SpaceCardProps) {
   const Link = useLinkRenderer();
   const image = space.images[0];
 
@@ -448,6 +483,9 @@ export function SpaceCard({ space, href, areaLabel, showDemoBadge, className }: 
           Up to {space.capacity}
           {areaLabel ? ` · ${areaLabel}` : ""}
         </p>
+        {availabilityLabel ? (
+          <p className="text-caption font-medium text-success-ink">{availabilityLabel}</p>
+        ) : null}
         <div className="mt-auto flex items-end justify-between gap-2 pt-1">
           <PriceTag priceKobo={space.price_kobo} unit={space.price_unit} size="lg" />
           <RatingStars

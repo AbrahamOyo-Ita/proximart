@@ -6,7 +6,7 @@ import type {
   VerificationLevel,
 } from "@proximart/shared";
 import { CITIES, AREAS } from "./geo";
-import { createIdFactory, createRng, daysFrom, slugify } from "../random";
+import { DEMO_NOW, createIdFactory, createRng, daysFrom, slugify } from "../random";
 
 /**
  * Forty hand-written professionals — real Calabar and Uyo neighbourhoods, real
@@ -592,7 +592,7 @@ function verificationFor(rng: ReturnType<typeof createRng>, years: number): Veri
 function buildProfessionals(): Professional[] {
   const rng = createRng(20_261_106);
   const nextId = createIdFactory(9_001_337);
-  const now = "2026-11-15T09:00:00.000Z";
+  const now = DEMO_NOW;
 
   return SEEDS.map((seed, index) => {
     const area = AREAS.find((candidate) => candidate.slug === seed.area);

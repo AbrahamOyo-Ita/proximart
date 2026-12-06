@@ -16,6 +16,11 @@ import type {
  * inline.
  */
 export const queryKeys = {
+  /** Cross-domain browse feed: one key namespace per tab + filter set. */
+  browse: {
+    all: ["browse"] as const,
+    list: (kind: string, filters: Record<string, unknown>) => ["browse", kind, filters] as const,
+  },
   geo: {
     all: ["geo"] as const,
     cities: () => ["geo", "cities"] as const,

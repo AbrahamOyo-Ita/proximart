@@ -1,23 +1,46 @@
 "use client";
 
 import { Kbd, cn } from "@proximart/ui";
-import { Menu, Search as SearchIcon } from "lucide-react";
+import { Search as SearchIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CartButton } from "@/components/cart/cart-button";
 import { CitySwitcher } from "./city-switcher";
 import { Logo } from "./logo";
-import { SearchOverlay } from "./search-overlay";
 import { track } from "@/lib/analytics";
 
+/** The palette is a separate chunk: nobody pays for it until they search. */
+const SearchCommand = dynamic(
+  () => import("@/components/search/search-command").then((mod) => mod.SearchCommand),
+  { ssr: false },
+);
+
 /**
- * Public header. Deliberately only four things: brand, location, search and
- * the two account actions. No Home / About / Services nav — the product is
- * entered through search and the categories on the page, not a menu bar.
+ * Public header — the marketplace header, not a website menu.
  *
- * Phones: logo, search icon, Sign in. Everything else is behind the menu.
+ * Brand, city, search and the two account actions. Nothing else: Home, About and
+ * Services live in the footer, where they belong.
+ *
+ * On the home page the header starts transparent over the hero and gains a
+ * surface, hairline and shadow-sm after 24px of scroll. Every other public page
+ * starts in the solid state so text never floats over content.
  */
 export function PublicHeader({ className }: { className?: string }) {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const solid = scrolled || !isHome;
 
   return (
     <>
@@ -28,30 +51,45 @@ export function PublicHeader({ className }: { className?: string }) {
         Skip to content
       </a>
 
-      <header className={cn("sticky top-0 z-40 border-b border-line bg-surface", className)}>
-        <div className="pm-container flex h-[var(--header-height)] items-center gap-3">
+      <header
+        data-solid={solid ? "true" : "false"}
+        className={cn(
+          "sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-[var(--duration-base)] ease-out",
+          solid
+            ? "border-line bg-surface shadow-sm"
+            : "border-transparent bg-transparent",
+          className,
+        )}
+      >
+        <div className="pm-container flex h-[var(--header-height)] items-center gap-2 sm:gap-3">
           <Link
             href="/"
-            className="rounded-sm focus-visible:focus-ring focus-visible:outline-none"
+            className="shrink-0 rounded-sm focus-visible:focus-ring focus-visible:outline-none"
             aria-label="Proximart home"
           >
             <Logo />
           </Link>
 
-          <div className="ml-2 hidden lg:block">
+          <div className="ml-1 hidden lg:block">
             <CitySwitcher />
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => {
                 setSearchOpen(true);
                 track({ name: "search_opened" });
               }}
+              onKeyDown={(event) => {
+                if (event.key.length === 1 && !event.metaKey && !event.ctrlKey) {
+                  event.preventDefault();
+                  setSearchOpen(true);
+                }
+              }}
               className={cn(
-                "hidden h-11 items-center gap-2 rounded-full border border-line bg-surface-muted px-4 text-body-sm text-ink-muted md:flex",
-                "w-56 justify-start hover:border-line-strong hover:bg-surface lg:w-72",
+                "hidden h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-body-sm text-ink-muted md:flex",
+                "w-52 justify-start hover:border-line-strong lg:w-64",
                 "focus-visible:focus-ring focus-visible:outline-none",
               )}
             >
@@ -62,44 +100,39 @@ export function PublicHeader({ className }: { className?: string }) {
 
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => {
+                setSearchOpen(true);
+                track({ name: "search_opened" });
+              }}
               aria-label="Search Proximart"
               className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none md:hidden"
             >
               <SearchIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
             </button>
 
-            <a
+            <CartButton />
+
+            <Link
               href="/sign-in"
               className={cn(
-                "inline-flex h-11 items-center rounded-md px-3 text-body font-medium text-ink",
-                "hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none lg:px-4",
+                "inline-flex h-10 items-center rounded-md px-3 text-body-sm font-medium text-ink sm:h-11 sm:text-body",
+                "hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none",
               )}
             >
               Sign in
-            </a>
-            <a
+            </Link>
+
+            <Link
               href="/sign-up"
-              className="hidden h-12 items-center rounded-md bg-brand px-5 text-body font-medium text-white shadow-sm hover:bg-teal-500 focus-visible:focus-ring-inverse focus-visible:outline-none active:bg-brand-pressed lg:inline-flex"
+              className="hidden h-11 items-center rounded-md bg-brand px-4 text-body font-medium text-white shadow-sm hover:bg-teal-500 focus-visible:focus-ring-inverse focus-visible:outline-none active:bg-brand-pressed lg:inline-flex"
             >
               Create account
-            </a>
+            </Link>
           </div>
-        </div>
-
-        <div className="pm-container flex items-center gap-2 pb-2 lg:hidden">
-          <CitySwitcher compact />
-          <a
-            href="/explore"
-            className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-body-sm text-ink hover:bg-surface-muted"
-          >
-            <Menu aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            Explore
-          </a>
         </div>
       </header>
 
-      <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
+      {searchOpen ? <SearchCommand open onOpenChange={setSearchOpen} /> : null}
     </>
   );
 }
