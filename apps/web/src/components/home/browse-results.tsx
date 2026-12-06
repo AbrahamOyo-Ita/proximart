@@ -7,13 +7,14 @@ import {
   ListingGridSkeleton,
   SegmentedControl,
 } from "@proximart/ui";
-import { LayoutGrid, Loader2, MapPin, Navigation } from "lucide-react";
+import { LayoutGrid, Navigation } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAreaLookup } from "@/features/geo/queries";
 import { useBrowseInfinite } from "@/features/browse/queries";
 import type { Place, Product, Professional, RentalItem, Space, UsedItem } from "@proximart/shared";
 import { useUiStore } from "@/stores/ui-store";
 import type { BrowseKind } from "@/lib/home-params";
+import { MapResults } from "@/components/search/map-results";
 import { useHomeTab } from "./tab-context";
 import { useListingActions } from "./use-listing-actions";
 import {
@@ -36,6 +37,7 @@ export function BrowseResults({ kind }: { kind: BrowseKind }) {
   const { areaName } = useAreaLookup();
   const actions = useListingActions();
   const [view, setView] = useState<"list" | "map">("list");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const sentinel = useRef<HTMLDivElement | null>(null);
 
   const query = useBrowseInfinite(kind, {
@@ -154,7 +156,15 @@ export function BrowseResults({ kind }: { kind: BrowseKind }) {
       ) : null}
 
       {view === "map" && MAP_KINDS.includes(kind) ? (
-        <MapPanel count={items.length} />
+        <MapResults
+          kind={kind}
+          items={items}
+          citySlug={citySlug}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          actions={{ ...actions, areaName }}
+          emptyBody="No pins for these filters. Widen the filters or search another area."
+        />
       ) : (
         <>
           {grid}
@@ -179,31 +189,3 @@ export function BrowseResults({ kind }: { kind: BrowseKind }) {
   );
 }
 
-/**
- * A deliberately static map. Drawing real pins needs the maps milestone; a grey
- * rectangle with a spinner would be worse than saying so.
- */
-function MapPanel({ count }: { count: number }) {
-  return (
-    <div
-      role="img"
-      aria-label={`Map view placeholder showing ${count} results`}
-      className="relative flex min-h-72 flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-line bg-surface-muted p-6 text-center"
-    >
-      <div aria-hidden="true" className="absolute inset-0 opacity-60">
-        <div className="absolute top-1/4 left-1/3 size-24 rounded-full bg-teal-100 blur-2xl" />
-        <div className="absolute right-1/4 bottom-1/4 size-28 rounded-full bg-lime-200 blur-2xl" />
-      </div>
-      <MapPin aria-hidden="true" className="relative size-8 text-brand" strokeWidth={1.5} />
-      <p className="relative text-body font-semibold text-ink">Map view</p>
-      <p className="relative max-w-sm text-body-sm text-pretty text-ink-muted">
-        {count} results match your filters. Pins, distance rings and dragging the map arrive with
-        the maps milestone — the list already uses the same filters.
-      </p>
-      <span className="relative mt-1 inline-flex items-center gap-1.5 text-caption text-ink-muted">
-        <Loader2 aria-hidden="true" className="size-3.5" />
-        Map rendering not enabled in this build
-      </span>
-    </div>
-  );
-}
