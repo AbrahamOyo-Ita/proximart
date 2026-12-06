@@ -168,7 +168,7 @@ selected — are rendered on `/design`; a component without them is not done.
 | Group     | Components                                                                                                                                       |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Actions   | Button (6 variants × 3 sizes), IconButton (aria-label required)                                                                                  |
-| Inputs    | Input, Textarea, Select, Combobox, Checkbox, Radio, Switch, OTPInput, PhoneInput, PasswordInput (+ strength), SearchInput                        |
+| Inputs    | Input, Textarea, Select, Combobox, DatePicker, TimePicker, Calendar, Checkbox, Radio, Switch, OTPInput, PhoneInput, PasswordInput, SearchInput      |
 | Selection | Chip, FilterChip, Tabs (Motion `layoutId` indicator), SegmentedControl                                                                           |
 | Signals   | Badge, DemoBadge, VerificationBadge (6 levels), VerificationSummary, IntegrityScore (ring + breakdown sheet), RatingStars, RatingInput, PriceTag |
 | Identity  | Avatar, AvatarGroup                                                                                                                              |
@@ -176,6 +176,25 @@ selected — are rendered on `/design`; a component without them is not done.
 | Listings  | ProfessionalCard, ProductCard, RentalCard, SpaceCard, PlaceCard, StoreCard + matching skeletons, InfiniteList (TanStack Virtual), Carousel       |
 | Feedback  | EmptyState, ErrorState, OfflineBanner, Toast (Sonner), Tooltip                                                                                   |
 | Overlays  | Dialog, Sheet (bottom on phone, side on desktop, swipe to dismiss), Drawer, Popover, DropdownMenu                                                |
+
+### Pickers are ours, never the browser's
+
+`<select>`, `input[type=date]`, `input[type=time]`, `month` and `week` are lint errors in this repo
+(`no-restricted-syntax` in `apps/web/eslint.config.mjs`). The browser's widgets cannot carry the brand,
+they order dates month-first in some locales, they ignore the 44px target, and their popups are
+un-styleable. The replacements:
+
+- **`Select`** — Radix listbox. Portals out of scroll containers, type-ahead, arrow keys, 320px max.
+- **`Combobox`** — filterable Select for long lists (areas, banks, categories).
+- **`DatePicker`** — a button + popover `Calendar`. Value is always `YYYY-MM-DD`; the label is
+  `Sun, 6 Dec 2026`. `min`/`max` disable days (struck through, not hidden), Today is one tap away, and
+  the grid is always six weeks so the panel never changes height between months.
+- **`TimePicker`** — a 12-hour grid (00:00–23:30 at 15/30/60-minute steps) over a 24-hour value. A saved
+  time that is off the grid (08:10) is inserted rather than silently dropped.
+- **`DateRangePicker`** — the 14-day strip on listing pages, with booked nights disabled.
+
+Calendar keys: arrows move a day/week, `PageUp`/`PageDown` change month, `Enter` selects. Only the
+focused day is tabbable, so a 42-cell month is one tab stop, not forty-two.
 
 ### Verification badges
 

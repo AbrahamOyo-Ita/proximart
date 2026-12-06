@@ -66,6 +66,7 @@ import {
   SearchInput,
   SegmentedControl,
   Select,
+  DatePicker,
   Sheet,
   SheetContent,
   SheetTrigger,
@@ -75,6 +76,7 @@ import {
   StoreCard,
   Switch,
   Tabs,
+  TimePicker,
   TabsContent,
   TabsList,
   TabsTrigger,
@@ -756,6 +758,8 @@ function FormsSection() {
   const [radios, setRadios] = useState("pickup");
   const [checks, setChecks] = useState<boolean | "indeterminate">(true);
   const [bookings, setBookings] = useState(true);
+  const [date, setDate] = useState("2026-12-12");
+  const [time, setTime] = useState("14:00");
 
   return (
     <Section
@@ -830,6 +834,12 @@ function FormsSection() {
             options={[{ value: "calabar", label: "Calabar" }]}
             error="Choose a city to continue"
           />
+        </Field>
+        <Field label="Date picker">
+          <DatePicker label="Which day?" value={date} onChange={setDate} min="2026-12-06" hint="Custom calendar — never input[type=date]." />
+        </Field>
+        <Field label="Time picker">
+          <TimePicker label="Check-in" value={time} onChange={setTime} hint="30-minute steps, 12-hour labels." />
         </Field>
         <Field label="Select — loading">
           <Select label="Area" value="" onValueChange={() => undefined} options={[]} isLoading />

@@ -20,11 +20,13 @@ export type CheckboxProps = Omit<
   error?: string | null;
   /** Renders the label as normal weight with muted description, for lists. */
   variant?: "default" | "row";
+  /** Keeps the accessible name but hides it, for table selection cells. */
+  hideLabel?: boolean;
 };
 
 export const Checkbox = forwardRef<ElementRef<typeof CheckboxPrimitive.Root>, CheckboxProps>(
   function Checkbox(
-    { className, label, description, error, id, variant = "default", ...props },
+    { className, label, description, error, id, variant = "default", hideLabel = false, ...props },
     ref,
   ) {
     const generatedId = useId();
@@ -60,7 +62,7 @@ export const Checkbox = forwardRef<ElementRef<typeof CheckboxPrimitive.Root>, Ch
             </CheckboxPrimitive.Indicator>
           </CheckboxPrimitive.Root>
 
-          <div className="flex flex-col gap-0.5">
+          <div className={cn("flex flex-col gap-0.5", hideLabel && "sr-only")}>
             <label
               htmlFor={checkboxId}
               className="cursor-pointer text-body text-ink select-none peer-disabled:cursor-not-allowed"
