@@ -22,7 +22,8 @@ export type UseCase =
   | "sell_used"
   | "rent_out"
   | "list_space"
-  | "list_business";
+  | "list_business"
+  | "run_business";
 
 export type AuthChallenge = {
   id: string;
@@ -40,8 +41,8 @@ export type AuthAccount = {
   full_name: string;
   phone: string | null;
   email: string | null;
-  /** Only ever `customer`, `professional`, `vendor` or `admin`. */
-  role: "customer" | "professional" | "vendor" | "admin";
+  /** Any account role. Admin is not offered at sign-up. */
+  role: "customer" | "professional" | "vendor" | "rental_owner" | "space_owner" | "business_owner" | "admin";
   city_slug: CitySlug | null;
   area_slug: string | null;
   uses: UseCase[];
@@ -157,6 +158,7 @@ export const USE_CASE_LABELS: Record<UseCase, { label: string; description: stri
   rent_out: { label: "Rent out items", description: "Cameras, sound, generators, by the day" },
   list_space: { label: "List a space", description: "Short lets, halls, studios, desks" },
   list_business: { label: "List my business", description: "Claim a shop, lounge, pharmacy or gym" },
+  run_business: { label: "Run my business page", description: "Hours, menu, photos and reviews" },
 };
 
 export const ONBOARDING_ROLE_LABELS: Record<OnboardingRole, string> = {

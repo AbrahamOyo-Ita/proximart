@@ -14,6 +14,7 @@ import { LifeBuoy, LogOut, Settings, ShieldCheck, UserRound } from "lucide-react
 import Link from "next/link";
 import { useSessionStore } from "@/stores/session-store";
 import { sessionUserPreview } from "@proximart/shared";
+import { RoleSwitcherMenuItems } from "@/components/workspace/role-switcher";
 
 export function AccountMenu() {
   const user = useSessionStore((state) => state.user);
@@ -52,6 +53,10 @@ export function AccountMenu() {
             Integrity {profile?.integrity_score ?? "—"}
           </Badge>
         </div>
+
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Switch workspace</DropdownMenuLabel>
+        <RoleSwitcherMenuItems />
 
         <DropdownMenuSeparator />
         <DropdownMenuLabel>Account</DropdownMenuLabel>

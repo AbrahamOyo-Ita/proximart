@@ -1,7 +1,13 @@
 "use client";
 
 import { create } from "zustand";
-import { sessionUserPreview, type Profile, type Role, type User } from "@proximart/shared";
+import {
+  sessionUserPreview,
+  type Profile,
+  type Role,
+  type User,
+  type WorkspaceRole,
+} from "@proximart/shared";
 import type { AuthAccount } from "@proximart/shared";
 
 /**
@@ -14,6 +20,8 @@ import type { AuthAccount } from "@proximart/shared";
  */
 type SessionState = {
   role: Role;
+  /** Workspaces this identity may open — drives the role switcher. */
+  workspaces: WorkspaceRole[];
   user: User | null;
   profile: Profile | null;
   isAuthenticated: boolean;
@@ -36,7 +44,28 @@ const DEMO_IDS: Record<Exclude<Role, "visitor">, string> = {
   customer: "99999999-9999-4999-8999-999999999901",
   professional: "99999999-9999-4999-8999-999999999902",
   vendor: "99999999-9999-4999-8999-999999999903",
+  rental_owner: "99999999-9999-4999-8999-999999999905",
+  space_owner: "99999999-9999-4999-8999-999999999906",
+  business_owner: "99999999-9999-4999-8999-999999999907",
   admin: "99999999-9999-4999-8999-999999999904",
+};
+
+/**
+ * Which workspaces each demo identity can open.
+ *
+ * The brief is explicit that the switcher shows only the roles the user has, so
+ * this is real state, not a UI toggle dressed up as one. The customer account
+ * carries a couple of seller hats because that is the common shape in Calabar:
+ * a tailor who also sells fabric. Admin has no seller tools.
+ */
+const DEMO_WORKSPACES: Record<Exclude<Role, "visitor">, WorkspaceRole[]> = {
+  customer: ["customer"],
+  professional: ["customer", "professional"],
+  vendor: ["customer", "vendor", "business_owner"],
+  rental_owner: ["customer", "rental_owner"],
+  space_owner: ["customer", "space_owner"],
+  business_owner: ["customer", "business_owner"],
+  admin: ["customer"],
 };
 
 const AREAS = {
@@ -73,7 +102,8 @@ function buildIdentity(role: Exclude<Role, "visitor">): { user: User; profile: P
       city_id: CITIES.calabar,
       area_id: AREAS.calabar,
       avatar_url: null,
-      verification: role === "customer" ? ["phone", "identity"] : ["phone", "identity", "business"],
+      verification:
+        role === "customer" ? ["phone", "identity"] : ["phone", "identity", "business", "payout"],
       integrity_score: role === "customer" ? 74 : 88,
       rating: role === "customer" ? 4.8 : 4.9,
       review_count: role === "customer" ? 6 : 42,
@@ -84,6 +114,7 @@ function buildIdentity(role: Exclude<Role, "visitor">): { user: User; profile: P
 
 export const useSessionStore = create<SessionState>()((set) => ({
   role: "visitor",
+  workspaces: [],
   user: null,
   profile: null,
   isAuthenticated: false,
@@ -95,6 +126,7 @@ export const useSessionStore = create<SessionState>()((set) => ({
     const areaId = AREAS[city];
     set({
       role: account.role,
+      workspaces: DEMO_WORKSPACES[account.role],
       isAuthenticated: true,
       hydrated: true,
       user: {
@@ -131,26 +163,39 @@ export const useSessionStore = create<SessionState>()((set) => ({
 
   setPreviewRole: (role) => {
     if (role === "visitor") {
-      set({ role: "visitor", user: null, profile: null, isAuthenticated: false });
+      set({ role: "visitor", workspaces: [], user: null, profile: null, isAuthenticated: false });
       return;
     }
     const { user, profile } = buildIdentity(role);
-    set({ role, user, profile, isAuthenticated: true });
+    set({
+      role,
+      workspaces: DEMO_WORKSPACES[role],
+      user,
+      profile,
+      isAuthenticated: true,
+    });
   },
 
   signInAs: (role) => {
     if (role === "visitor") {
-      set({ role: "visitor", user: null, profile: null, isAuthenticated: false });
+      set({ role: "visitor", workspaces: [], user: null, profile: null, isAuthenticated: false });
       return;
     }
     const { user, profile } = buildIdentity(role);
-    set({ role, user, profile, isAuthenticated: true });
+    set({
+      role,
+      workspaces: DEMO_WORKSPACES[role],
+      user,
+      profile,
+      isAuthenticated: true,
+    });
   },
 
   signUp: ({ fullName, phone }) => {
     const { user, profile } = buildIdentity("customer");
     set({
       role: "customer",
+      workspaces: DEMO_WORKSPACES.customer,
       isAuthenticated: true,
       user: {
         ...user,
@@ -173,5 +218,6 @@ export const useSessionStore = create<SessionState>()((set) => ({
     });
   },
 
-  signOut: () => set({ role: "visitor", user: null, profile: null, isAuthenticated: false }),
+  signOut: () =>
+    set({ role: "visitor", workspaces: [], user: null, profile: null, isAuthenticated: false }),
 }));

@@ -29,6 +29,7 @@ const ICONS: Record<UseCase, LucideIcon> = {
   rent_out: Camera,
   list_space: Building2,
   list_business: Store,
+  run_business: Lock,
 };
 
 const ORDER: UseCase[] = [

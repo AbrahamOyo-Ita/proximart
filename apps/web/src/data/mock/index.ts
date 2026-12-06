@@ -25,6 +25,7 @@ import {
 } from "@proximart/shared";
 import type { Repositories } from "../types";
 import { mockAuthRepo, mockOnboardingRepo } from "./auth";
+import { listBlockedDates } from "./blocked-dates";
 import { buildIntegrityBreakdown } from "./integrity";
 import {
   mockBookingsRepo,
@@ -37,6 +38,14 @@ import {
   mockSearchRepo,
 } from "./customer";
 import { mockBillsRepo } from "./pay";
+import {
+  mockBusinessManageRepo,
+  mockProRepo,
+  mockRentalManageRepo,
+  mockSpaceManageRepo,
+  mockStoreRepo,
+  mockWorkspaceRepo,
+} from "./workspace";
 import { matchesQuery as matchQuery, paginate, simulate } from "./utils";
 import {
   AREAS,
@@ -199,6 +208,12 @@ function cartItemFromId(id: string, quantity: number): CartItem | null {
 /* -------------------------------------------------------------------------- */
 
 export const mockRepositories: Repositories = {
+  workspace: mockWorkspaceRepo,
+  pro: mockProRepo,
+  store: mockStoreRepo,
+  rentalManage: mockRentalManageRepo,
+  spaceManage: mockSpaceManageRepo,
+  businessManage: mockBusinessManageRepo,
   auth: mockAuthRepo,
   onboarding: mockOnboardingRepo,
   geo: {
@@ -421,7 +436,8 @@ export const mockRepositories: Repositories = {
         return paginate(rows, filters.cursor, filters.limit);
       }),
     getBySlug: (slug) => simulate(() => RENTALS.find((rental) => rental.slug === slug) ?? null),
-    listBookedDates: (id) => simulate(() => bookedDatesFor(`rental:${id}`)),
+    listBookedDates: (id) =>
+      simulate(() => [...new Set([...bookedDatesFor(`rental:${id}`), ...listBlockedDates(`rental:${id}`)])]),
   },
 
   spaces: {
@@ -446,7 +462,8 @@ export const mockRepositories: Repositories = {
         return paginate(rows, filters.cursor, filters.limit);
       }),
     getBySlug: (slug) => simulate(() => SPACES.find((space) => space.slug === slug) ?? null),
-    listBookedDates: (id) => simulate(() => bookedDatesFor(`space:${id}`)),
+    listBookedDates: (id) =>
+      simulate(() => [...new Set([...bookedDatesFor(`space:${id}`), ...listBlockedDates(`space:${id}`)])]),
   },
 
   places: {

@@ -119,6 +119,7 @@ export function DateRangePicker({
               type="button"
               onClick={() => pick(day)}
               disabled={isBooked}
+              data-date={value}
               aria-pressed={value === start || value === end}
               className={cn(
                 "flex min-w-11 shrink-0 flex-col items-center rounded-md border px-2 py-1.5 text-caption",

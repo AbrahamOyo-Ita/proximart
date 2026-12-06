@@ -1,7 +1,16 @@
 import { z } from "zod";
 import { isoDateSchema, scoreSchema, uuidSchema } from "./common";
 
-export const roleSchema = z.enum(["visitor", "customer", "professional", "vendor", "admin"]);
+export const roleSchema = z.enum([
+  "visitor",
+  "customer",
+  "professional",
+  "vendor",
+  "rental_owner",
+  "space_owner",
+  "business_owner",
+  "admin",
+]);
 export type Role = z.infer<typeof roleSchema>;
 
 /**
@@ -130,5 +139,8 @@ export const sessionUserPreview: Record<Role, { full_name: string; blurb: string
   customer: { full_name: "Ada Bassey", blurb: "Books, orders, pays bills" },
   professional: { full_name: "Emeka Nwosu", blurb: "Receives jobs and quotes" },
   vendor: { full_name: "Zainab Bello", blurb: "Runs a store and listings" },
+  rental_owner: { full_name: "Iboro Etim", blurb: "Lends out equipment and gear" },
+  space_owner: { full_name: "Nneka Okon", blurb: "Runs a hall, studio or shortlet" },
+  business_owner: { full_name: "Bassey Effiong", blurb: "Claims a place and answers guests" },
   admin: { full_name: "Tunde Ogun", blurb: "Moderates trust and disputes" },
 };

@@ -9,7 +9,16 @@ import { env } from "@/lib/env";
 import { useSessionStore } from "@/stores/session-store";
 import { track } from "@/lib/analytics";
 
-const ROLES: Role[] = ["visitor", "customer", "professional", "vendor", "admin"];
+const ROLES: Role[] = [
+  "visitor",
+  "customer",
+  "professional",
+  "vendor",
+  "rental_owner",
+  "space_owner",
+  "business_owner",
+  "admin",
+];
 
 /**
  * Dev-only role preview. Every later screen can be seen as a visitor, customer,

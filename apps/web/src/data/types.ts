@@ -58,6 +58,44 @@ import type {
   Ticket,
   UsedItem,
   ProductFilters as UsedItemFilters,
+  ActiveRental,
+  AvailabilityState,
+  BulkRow,
+  CalendarBlock,
+  ClaimedPlace,
+  CustomerRecord,
+  DepositClaim,
+  EarningsSummary,
+  Invoice,
+  Lead,
+  ManagedRental,
+  ManagedSpace,
+  PayoutAccount,
+  Period,
+  PlanState,
+  PlanTierId,
+  ProAnalytics,
+  ProBooking,
+  ProBookingStatus,
+  ProfessionalPackage,
+  PortfolioItem,
+  QuoteDraft,
+  RentalEvidence,
+  RentalRequest,
+  SellerDeal,
+  SellerOrder,
+  SellerProduct,
+  SellerReview,
+  ServiceItem,
+  SpaceDay,
+  SpaceEnquiry,
+  SpaceReservation,
+  StatMetric,
+  StoreOrderStatus,
+  StoreProfile,
+  VisitorReview,
+  WorkspaceOverview,
+  WorkspaceRole,
 } from "@proximart/shared";
 
 
@@ -267,6 +305,12 @@ export type RecentlyViewed = { kind: string; id: string; label: string; href: st
 
 export interface Repositories {
   auth: AuthRepo;
+  workspace: WorkspaceRepo;
+  pro: ProRepo;
+  store: StoreRepo;
+  rentalManage: RentalManageRepo;
+  spaceManage: SpaceManageRepo;
+  businessManage: BusinessManageRepo;
   search: SearchRepo;
   customer: CustomerRepo;
   disputes: DisputesRepo;
@@ -381,4 +425,112 @@ export interface OnboardingRepo {
   listBanks(query?: string): Promise<BankOption[]>;
   resolveAccount(bankCode: string, accountNumber: string): Promise<AccountResolution>;
   searchClaimablePlaces(query: string): Promise<ClaimablePlace[]>;
+}
+
+
+/* ------------------------------------------------------------ seller tools */
+
+export interface WorkspaceRepo {
+  /** One dashboard payload per role: today's list, stats, integrity, plan. */
+  overview(role: WorkspaceRole): Promise<WorkspaceOverview>;
+  stats(role: WorkspaceRole, period: Period): Promise<StatMetric[]>;
+  setAvailability(role: WorkspaceRole, value: boolean): Promise<{ accepting_new_work: boolean }>;
+  upgradePlan(role: WorkspaceRole, tier: PlanTierId): Promise<PlanState>;
+  earnings(role: WorkspaceRole): Promise<EarningsSummary>;
+  changePayoutAccount(
+    role: WorkspaceRole,
+    input: { bank_name: string; account_number: string; account_name: string },
+    proof: { password: string },
+  ): Promise<PayoutAccount>;
+  invoices(role: WorkspaceRole): Promise<Invoice[]>;
+  createInvoice(role: WorkspaceRole, draft: Omit<Invoice, "id" | "number" | "issued_at">): Promise<Invoice>;
+  customers(role: WorkspaceRole): Promise<CustomerRecord[]>;
+  reviews(role: WorkspaceRole): Promise<SellerReview[]>;
+  replyToReview(role: WorkspaceRole, id: string, reply: string): Promise<SellerReview>;
+  reportReview(role: WorkspaceRole, id: string): Promise<SellerReview>;
+}
+
+export interface ProRepo {
+  leads(): Promise<Lead[]>;
+  lead(id: string): Promise<Lead | null>;
+  declineLead(id: string, reason: string): Promise<Lead>;
+  sendQuote(draft: QuoteDraft): Promise<{ id: string; total_kobo: number }>;
+  bookings(): Promise<ProBooking[]>;
+  booking(id: string): Promise<ProBooking | null>;
+  advanceBooking(
+    id: string,
+    status: ProBookingStatus,
+    options?: { shared_location?: boolean; after_photos?: string[] },
+  ): Promise<ProBooking>;
+  services(): Promise<ServiceItem[]>;
+  saveService(input: ServiceItem): Promise<ServiceItem>;
+  packages(): Promise<ProfessionalPackage[]>;
+  savePackage(input: ProfessionalPackage): Promise<ProfessionalPackage>;
+  portfolio(): Promise<PortfolioItem[]>;
+  reorderPortfolio(ids: string[]): Promise<PortfolioItem[]>;
+  addPortfolio(input: { title: string; note: string; image: string }): Promise<PortfolioItem>;
+  removePortfolio(id: string): Promise<PortfolioItem[]>;
+  availability(): Promise<AvailabilityState>;
+  saveAvailability(input: AvailabilityState): Promise<AvailabilityState>;
+  analytics(period: Period): Promise<ProAnalytics>;
+}
+
+export interface StoreRepo {
+  products(): Promise<SellerProduct[]>;
+  product(id: string): Promise<SellerProduct | null>;
+  saveProduct(input: SellerProduct): Promise<SellerProduct>;
+  deleteProduct(id: string): Promise<void>;
+  adjustStock(id: string, stock: number): Promise<SellerProduct>;
+  importRows(rows: BulkRow[]): Promise<{ imported: number; skipped: number; products: SellerProduct[] }>;
+  orders(): Promise<SellerOrder[]>;
+  order(id: string): Promise<SellerOrder | null>;
+  setOrderStatus(id: string, status: StoreOrderStatus): Promise<SellerOrder>;
+  deals(): Promise<SellerDeal[]>;
+  saveDeal(input: SellerDeal): Promise<SellerDeal>;
+  profile(): Promise<StoreProfile>;
+  saveProfile(input: StoreProfile): Promise<StoreProfile>;
+}
+
+export interface RentalManageRepo {
+  items(): Promise<ManagedRental[]>;
+  item(id: string): Promise<ManagedRental | null>;
+  saveItem(input: ManagedRental): Promise<ManagedRental>;
+  blocks(): Promise<CalendarBlock[]>;
+  /** Blocks a whole date range for one item, or clears it. */
+  blockDates(input: { item_id: string; from: string; to: string; label: string }): Promise<CalendarBlock[]>;
+  unblockDates(id: string): Promise<CalendarBlock[]>;
+  requests(): Promise<RentalRequest[]>;
+  decideRequest(id: string, decision: "approve" | "decline"): Promise<RentalRequest>;
+  rentals(): Promise<ActiveRental[]>;
+  captureEvidence(
+    id: string,
+    phase: "handover" | "return",
+    evidence: RentalEvidence,
+  ): Promise<ActiveRental>;
+  submitClaim(input: { rental_id: string; lines: DepositClaim["lines"]; note: string }): Promise<DepositClaim>;
+}
+
+export interface SpaceManageRepo {
+  spaces(): Promise<ManagedSpace[]>;
+  space(id: string): Promise<ManagedSpace | null>;
+  saveSpace(input: ManagedSpace): Promise<ManagedSpace>;
+  days(spaceId: string, month: string): Promise<SpaceDay[]>;
+  setDay(input: { space_id: string; date: string; price_kobo: number | null; blocked: boolean }): Promise<SpaceDay[]>;
+  reservations(): Promise<SpaceReservation[]>;
+  setReservationStatus(
+    id: string,
+    status: SpaceReservation["status"],
+  ): Promise<SpaceReservation>;
+  releaseDeposit(id: string): Promise<SpaceReservation>;
+  enquiries(): Promise<SpaceEnquiry[]>;
+  answerEnquiry(id: string): Promise<SpaceEnquiry>;
+}
+
+export interface BusinessManageRepo {
+  place(): Promise<ClaimedPlace>;
+  savePlace(input: ClaimedPlace): Promise<ClaimedPlace>;
+  reviews(): Promise<VisitorReview[]>;
+  replyToReview(id: string, reply: string): Promise<VisitorReview>;
+  deals(): Promise<SellerDeal[]>;
+  saveDeal(input: SellerDeal): Promise<SellerDeal>;
 }

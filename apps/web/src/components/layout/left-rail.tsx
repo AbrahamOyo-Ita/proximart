@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
 import { APP_NAV } from "./nav-items";
 import { CitySwitcher } from "./city-switcher";
+import { RoleSwitcher } from "@/components/workspace/role-switcher";
 
 /**
  * Tablet and desktop navigation. The rail stays visible above 768px and the
@@ -30,6 +31,10 @@ export function LeftRail() {
 
       <div className="px-3 pb-2">
         <CitySwitcher />
+      </div>
+
+      <div className="px-3 pb-2">
+        <RoleSwitcher />
       </div>
 
       <nav aria-label="Primary" className="flex-1 px-3 py-2">
