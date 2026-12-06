@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@proximart/ui";
+import { useRouter } from "next/navigation";
 import type { WorkspaceRole } from "@proximart/shared";
 import { useSessionStore } from "@/stores/session-store";
 import { WorkspaceShell } from "./shell";
@@ -100,6 +101,7 @@ function Panel({ role, tab }: { role: SellerRole; tab: string }) {
  */
 export function WorkspacePage({ role, tab = "overview" }: { role: SellerRole; tab?: string }) {
   const workspaces = useSessionStore((state) => state.workspaces);
+  const router = useRouter();
   const hasRole = workspaces.includes(role);
 
   if (!hasRole) {
@@ -112,7 +114,7 @@ export function WorkspacePage({ role, tab = "overview" }: { role: SellerRole; ta
         <div className="mx-auto w-72">
           <RoleSwitcher />
         </div>
-        <Button variant="outline" onClick={() => window.location.assign("/account")}>
+        <Button variant="outline" onClick={() => router.push("/account")}>
           Account settings
         </Button>
       </div>

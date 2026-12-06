@@ -351,7 +351,7 @@ export const mockWorkspaceRepo: WorkspaceRepo = {
       return planState(next, role);
     }),
 
-  earnings: (_role) =>
+  earnings: () =>
     simulate(() => {
       const state = read();
       return state.payoutAccount ? { ...EARNINGS, account: state.payoutAccount } : EARNINGS;

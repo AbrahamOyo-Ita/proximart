@@ -36,6 +36,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   PRO_BOOKING_LABELS,
@@ -68,6 +69,7 @@ const w = (iso: string) => new Date(iso).toLocaleString("en-NG", { weekday: "sho
 /* ------------------------------------------------------------------- leads */
 
 export function LeadsPanel() {
+  const router = useRouter();
   const leads = useLeads();
   const decline = useDeclineLead();
   const [target, setTarget] = useState<Lead | null>(null);
@@ -165,7 +167,7 @@ export function LeadsPanel() {
                 ) : null}
 
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" onClick={() => window.location.assign(`/pro/leads/${lead.id}`)}>
+                  <Button size="sm" onClick={() => router.push(`/pro/leads/${lead.id}`)}>
                     {lead.status === "quoted" ? "Edit quote" : "Send quote"}
                   </Button>
                   <Link
