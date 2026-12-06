@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { can, type AdminListParams, type Permission, type StaffRole } from "@proximart/shared";
+import { can, type AdminListParams, type AdminRange, type Permission, type StaffRole } from "@proximart/shared";
 import { repositories } from "@/data";
 import { STAFF } from "@/data/mock/admin-data";
 import { queryKeys } from "../query-keys";
@@ -46,8 +46,12 @@ function useAdminWrite<K extends keyof typeof repositories.admin>(method: K, ext
   });
 }
 
-export const useAdminDashboard = () =>
-  useQuery({ queryKey: queryKeys.admin.dashboard(), queryFn: () => repositories.admin.dashboard(), staleTime: 30_000 });
+export const useAdminDashboard = (range: AdminRange = "30d") =>
+  useQuery({
+    queryKey: queryKeys.admin.dashboard(range),
+    queryFn: () => repositories.admin.dashboard(range),
+    staleTime: 30_000,
+  });
 
 export const useAdminUsers = (params: AdminListParams) =>
   useList(queryKeys.admin.users(), (next) => repositories.admin.users(next), params);

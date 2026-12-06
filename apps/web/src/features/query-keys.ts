@@ -149,7 +149,7 @@ export const queryKeys = {
   },
   admin: {
     all: ["admin"] as const,
-    dashboard: () => ["admin", "dashboard"] as const,
+    dashboard: (range: string = "30d") => ["admin", "dashboard", range] as const,
     users: () => ["admin", "users"] as const,
     user: (id: string) => ["admin", "user", id] as const,
     verifications: () => ["admin", "verifications"] as const,

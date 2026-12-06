@@ -191,7 +191,19 @@ export type AttentionItem = {
   age_hours: number;
 };
 
+/** The window a dashboard number was computed over. */
+export type AdminRange = "7d" | "30d" | "90d";
+
+/** One source of truth for the range switcher and the server-side window. */
+export const ADMIN_RANGES: { value: AdminRange; label: string; days: number }[] = [
+  { value: "7d", label: "7 days", days: 7 },
+  { value: "30d", label: "30 days", days: 30 },
+  { value: "90d", label: "90 days", days: 90 },
+];
+
 export type AdminDashboard = {
+  /** Echoes the requested range so the UI never labels numbers it did not ask for. */
+  range: AdminRange;
   kpis: AdminKpi[];
   attention: AttentionItem[];
   bookings_by_status: { status: string; count: number }[];

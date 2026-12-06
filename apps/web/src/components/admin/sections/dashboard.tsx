@@ -2,12 +2,13 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Badge, Button, ErrorState, Skeleton } from "@proximart/ui";
+import { Badge, Button, ErrorState, SegmentedControl, Skeleton } from "@proximart/ui";
 import { ArrowDownRight, ArrowUpRight, Clock } from "lucide-react";
-import type { AdminKpi } from "@proximart/shared";
+import { ADMIN_RANGES, type AdminKpi, type AdminRange } from "@proximart/shared";
 import { useAdminDashboard, usePermissions } from "@/features/admin/queries";
 import { AdminCard } from "@/components/admin/section";
 import { formatKobo } from "@/components/detail/price-lines";
+import { useState } from "react";
 
 const KpiLineChart = dynamic(() => import("@/components/admin/chart").then((module) => module.KpiLineChart), {
   ssr: false,
@@ -23,18 +24,23 @@ function formatValue(kpi: AdminKpi, value: number): string {
 }
 
 function KpiTile({ kpi }: { kpi: AdminKpi }) {
-  const rising = kpi.delta_pct >= 0;
+  const flat = kpi.delta_pct === 0;
+  const rising = kpi.delta_pct > 0;
   return (
     <div className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-3">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-medium text-ink-muted">{kpi.label}</p>
         <span
           className={`inline-flex items-center gap-0.5 text-[11px] font-medium ${
-            rising ? "text-success-ink" : "text-danger-ink"
+            flat ? "text-ink-muted" : rising ? "text-success-ink" : "text-danger-ink"
           }`}
         >
-          {rising ? <ArrowUpRight aria-hidden="true" className="size-3" /> : <ArrowDownRight aria-hidden="true" className="size-3" />}
-          {Math.abs(kpi.delta_pct)}%
+          {flat ? null : rising ? (
+            <ArrowUpRight aria-hidden="true" className="size-3" />
+          ) : (
+            <ArrowDownRight aria-hidden="true" className="size-3" />
+          )}
+          {flat ? "no change" : `${Math.abs(kpi.delta_pct)}%`}
         </span>
       </div>
       <p className="text-h2 leading-tight font-semibold text-ink tabular-nums">{formatValue(kpi, kpi.total)}</p>
@@ -55,8 +61,8 @@ function KpiTile({ kpi }: { kpi: AdminKpi }) {
   );
 }
 
-function NeedsAttention() {
-  const dashboard = useAdminDashboard();
+function NeedsAttention({ range }: { range: AdminRange }) {
+  const dashboard = useAdminDashboard(range);
   const items = dashboard.data?.attention ?? [];
   return (
     <AdminCard
@@ -94,8 +100,10 @@ function NeedsAttention() {
 }
 
 export function DashboardSection() {
-  const dashboard = useAdminDashboard();
+  const [range, setRange] = useState<AdminRange>("30d");
+  const dashboard = useAdminDashboard(range);
   const { staff, role } = usePermissions();
+  const rangeDays = ADMIN_RANGES.find((entry) => entry.value === range)?.days ?? 30;
 
   if (dashboard.isError) {
     return (
@@ -136,9 +144,18 @@ export function DashboardSection() {
             time range
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => void dashboard.refetch()} isLoading={dashboard.isFetching}>
-          Refresh
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            label="Dashboard range"
+            size="sm"
+            value={range}
+            onValueChange={setRange}
+            options={ADMIN_RANGES.map((entry) => ({ value: entry.value, label: entry.label }))}
+          />
+          <Button variant="outline" size="sm" onClick={() => void dashboard.refetch()} isLoading={dashboard.isFetching}>
+            Refresh
+          </Button>
+        </div>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -148,7 +165,7 @@ export function DashboardSection() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-3">
-        <NeedsAttention />
+        <NeedsAttention range={range} />
 
         <AdminCard title="City split" description="Users, providers and paid volume by city.">
           <table className="w-full text-left text-[12px]">
@@ -171,7 +188,7 @@ export function DashboardSection() {
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] text-ink-muted">Users and providers: all time. GMV: last 30 days, settled only.</p>
+          <p className="mt-2 text-[11px] text-ink-muted">Users and providers: all time. GMV: last {rangeDays} days, settled only. Switching the range recomputes every tile.</p>
         </AdminCard>
 
         <AdminCard title="Bookings and orders" description="Live counts by state, from the transaction ledger.">

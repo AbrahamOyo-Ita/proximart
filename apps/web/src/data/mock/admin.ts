@@ -25,6 +25,7 @@ import type {
   SupportTicket,
   VerificationCase,
 } from "@proximart/shared";
+import type { AdminRange } from "@proximart/shared";
 import type { AdminRepo } from "../types";
 import {
   ADMIN_CATEGORIES,
@@ -55,7 +56,7 @@ import {
   USER_ACTIVITY,
   USER_SESSIONS,
   VERIFICATION_CASES,
-  buildKpis,
+  buildDashboard,
 } from "./admin-data";
 import { DEMO_NOW } from "./random";
 import { simulate } from "./utils";
@@ -260,41 +261,10 @@ function userFromState(state: State, user: AdminUser): AdminUser {
   };
 }
 
-const dashboard = (): AdminDashboard => {
-  const kpis = buildKpis();
-  return {
-    kpis,
-    attention: [
-      { id: "a-1", kind: "stuck_purchase", title: "4 Pay purchases stuck", detail: "Oldest is 6 hours old — requery or reverse.", href: "/admin/pay?tab=stuck", city: null, priority: "high", age_hours: 6 },
-      { id: "a-2", kind: "dispute", title: "2 disputes past half their SLA", detail: "RC-2202 and RC-2204 are unassigned.", href: "/admin/disputes", city: "calabar", priority: "high", age_hours: 20 },
-      { id: "a-3", kind: "verification", title: "11 verification cases waiting", detail: "Oldest submitted 4 days ago.", href: "/admin/verification", city: null, priority: "medium", age_hours: 96 },
-      { id: "a-4", kind: "refund", title: "3 refunds awaiting Finance", detail: "One is a partial refund on a duplicate charge.", href: "/admin/payments?tab=refunds", city: null, priority: "medium", age_hours: 12 },
-      { id: "a-5", kind: "reported_listing", title: "7 listings with open reports", detail: "One iPhone has 4 reports.", href: "/admin/listings", city: "uyo", priority: "low", age_hours: 30 },
-      { id: "a-6", kind: "ticket", title: "2 support tickets breaching SLA", detail: "Both are payment failures.", href: "/admin/support", city: null, priority: "high", age_hours: 5 },
-    ],
-    bookings_by_status: [
-      { status: "pending", count: 4 },
-      { status: "confirmed", count: 9 },
-      { status: "in progress", count: 3 },
-      { status: "completed", count: 14 },
-      { status: "cancelled", count: 2 },
-    ],
-    orders_by_status: [
-      { status: "awaiting", count: 3 },
-      { status: "confirmed", count: 6 },
-      { status: "preparing", count: 4 },
-      { status: "ready", count: 5 },
-      { status: "delivered", count: 17 },
-    ],
-    city_split: [
-      { city: "calabar", users: USERS.filter((user) => user.city === "calabar").length, providers: 14, gmv_kobo: 18_400_000 },
-      { city: "uyo", users: USERS.filter((user) => user.city === "uyo").length, providers: 9, gmv_kobo: 11_200_000 },
-    ],
-  };
-};
+const dashboard = (range: AdminRange): AdminDashboard => buildDashboard(range);
 
 export const mockAdminRepo: AdminRepo = {
-  dashboard: () => simulate(() => dashboard()),
+  dashboard: (range) => simulate(() => dashboard(range ?? "30d")),
 
   users: (params) =>
     simulate(() => {

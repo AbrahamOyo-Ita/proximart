@@ -1,8 +1,9 @@
 import type {
   AdminCategory,
+  AdminDashboard,
+  AdminKpi,
   AdminCity,
   AdminCityRecord,
-  AdminKpi,
   AdminListing,
   AdminPayment,
   AdminPlace,
@@ -27,7 +28,10 @@ import type {
   StaffMember,
   SupportTicket,
   VerificationCase,
+  AdminRange,
+  AttentionItem,
 } from "@proximart/shared";
+import { ADMIN_RANGES } from "@proximart/shared";
 import { DEMO_NOW, createRng, daysFrom } from "./random";
 
 /**
@@ -550,46 +554,434 @@ export const AUDIT_LOG: AuditEntry[] = Array.from({ length: 40 }, (_, index) => 
 
 /* -------------------------------------------------------------------- KPIs */
 
-const trend = (seed: number, days: number, base: number) => {
-  const r = createRng(seed);
-  return Array.from({ length: days }, (_, index) => ({
-    date: daysFrom(now, -(days - 1 - index)).slice(0, 10),
-    value: Math.max(0, Math.round(base + r.int(-Math.round(base * 0.25), Math.round(base * 0.3)))),
-  }));
+/**
+ * Every number below is counted from the fixture rows above.
+ *
+ * The earlier version of this file promised that in a comment and then returned
+ * hardcoded city splits, a fixed `open_requests: 23` (no service-request
+ * fixture exists at all) and random trend lines. A dashboard that disagrees
+ * with the tables behind it is worse than no dashboard, so the point values
+ * here are the only source: a window selects rows, a window labels a number.
+ */
+
+const DAY_MS = 86_400_000;
+const NOW_MS = new Date(DEMO_NOW).getTime();
+
+type Point = { at: string; value: number };
+
+const rangeWindow = (range: AdminRange) => {
+  const meta = ADMIN_RANGES.find((entry) => entry.value === range) ?? ADMIN_RANGES[1]!;
+  const start = NOW_MS - meta.days * DAY_MS;
+  return { days: meta.days, start, end: NOW_MS, previousStart: start - meta.days * DAY_MS };
 };
 
-/** Every KPI is computed from the fixture rows above, so nothing can disagree. */
-export function buildKpis(): AdminKpi[] {
+const sumBetween = (points: Point[], start: number, end: number) =>
+  points.reduce((sum, point) => {
+    const time = Date.parse(point.at);
+    return time >= start && time < end ? sum + point.value : sum;
+  }, 0);
+
+const countPoints = (timestamps: string[]): Point[] => timestamps.map((at) => ({ at, value: 1 }));
+
+/** Flow metrics are counted per day; stock metrics are cumulative to that day. */
+function seriesOf(points: Point[], window: { start: number; days: number }, mode: "stock" | "flow") {
+  return Array.from({ length: window.days }, (_, index) => {
+    const dayStart = window.start + index * DAY_MS;
+    const dayEnd = dayStart + DAY_MS;
+    return {
+      date: new Date(dayStart).toISOString().slice(0, 10),
+      value:
+        mode === "flow"
+          ? sumBetween(points, dayStart, dayEnd)
+          : sumBetween(points, 0, dayEnd),
+    };
+  });
+}
+
+const percentChange = (current: number, previous: number) =>
+  previous === 0 ? (current === 0 ? 0 : 100) : Math.round(((current - previous) / previous) * 1000) / 10;
+
+const citySplit = (rows: { city: AdminCity }[], value: (row: { city: AdminCity }) => number = () => 1): Record<AdminCity, number> => ({
+  calabar: rows.filter((row) => row.city === "calabar").reduce((sum, row) => sum + value(row), 0),
+  uyo: rows.filter((row) => row.city === "uyo").reduce((sum, row) => sum + value(row), 0),
+});
+
+type KpiInput = {
+  key: string;
+  label: string;
+  format: "number" | "kobo" | "percent";
+  range: string;
+  total: number;
+  points: Point[];
+  city: Record<AdminCity, number>;
+  mode: "stock" | "flow";
+  /** Comparable value for the previous window; omitted for right-now counts. */
+  previous?: number;
+  /** Percentages are already percent — do not add their deltas twice. */
+  deltaBase?: number;
+};
+
+type Window = ReturnType<typeof rangeWindow>;
+
+const buildKpi = (input: KpiInput, window: Window): AdminKpi => ({
+  key: input.key,
+  label: input.label,
+  format: input.format,
+  range: input.range,
+  total: input.total,
+  by_city: input.city,
+  trend: seriesOf(input.points, window, input.mode),
+  delta_pct: input.previous === undefined ? 0 : percentChange(input.total, input.previous),
+});
+
+export function buildKpis(range: AdminRange = "30d"): AdminKpi[] {
+  const window = rangeWindow(range);
+  const days = window.days;
+  const rangeLabel = `Last ${days} days`;
+
   const users = USERS;
   const phoneVerified = users.filter((user) => user.phone_verified);
   const providers = users.filter((user) => user.roles.length > 1);
-  const todayIso = now.slice(0, 10);
-  const newToday = users.filter((user) => user.joined_at.slice(0, 10) === todayIso).length;
-  const newWeek = users.filter((user) => new Date(user.joined_at) > new Date(daysFrom(now, -7))).length;
-  const payTotal = PAYMENTS.filter((payment) => payment.status !== "failed").reduce((sum, payment) => sum + payment.amount_kobo, 0);
-  const payAttempts = PAYMENTS.length;
-  const paySuccess = PAYMENTS.filter((payment) => payment.status !== "failed" && payment.status !== "pending").length;
-  const openDisputes = DISPUTES.filter((dispute) => dispute.status !== "decided").length;
-  const pendingVerifications = VERIFICATION_CASES.filter((item) => item.status === "pending").length;
-  const reportedListings = LISTINGS.filter((listing) => listing.reports > 0).length;
+  const activeProviders = providers.filter((user) => user.status === "active");
+  const todayIso = DEMO_NOW.slice(0, 10);
+  const newToday = users.filter((user) => user.joined_at.slice(0, 10) === todayIso);
+  const weekStart = NOW_MS - 7 * DAY_MS;
+  const newWeek = users.filter((user) => Date.parse(user.joined_at) >= weekStart && Date.parse(user.joined_at) < NOW_MS);
 
-  const split = (rows: { city: AdminCity }[], value: (row: { city: AdminCity }) => number) => ({
-    calabar: rows.filter((row) => row.city === "calabar").reduce((sum, row) => sum + value(row), 0),
-    uyo: rows.filter((row) => row.city === "uyo").reduce((sum, row) => sum + value(row), 0),
+  const attempts = PAYMENTS.filter((payment) => {
+    const time = Date.parse(payment.created_at);
+    return time >= window.start && time < window.end;
   });
+  const settled = attempts.filter((payment) => payment.status === "success" || payment.status === "refunded");
+  const payVolume = settled.reduce((sum, payment) => sum + payment.amount_kobo, 0);
+  const previousVolume = sumBetween(
+    settled.map((payment) => ({ at: payment.created_at, value: payment.amount_kobo })),
+    window.previousStart,
+    window.start,
+  );
+  const successRate = attempts.length === 0 ? 0 : Math.round((settled.length / attempts.length) * 1000) / 10;
+
+  const openDisputes = DISPUTES.filter((dispute) => dispute.status !== "decided");
+  const pendingVerifications = VERIFICATION_CASES.filter((item) => item.status === "pending");
+  const reportedListings = LISTINGS.filter((listing) => listing.reports > 0 && listing.status !== "removed");
+  const openTickets = SUPPORT_TICKETS.filter((ticket) => ticket.status !== "resolved");
+
+  const inWindow = (timestamps: string[]) =>
+    timestamps.filter((iso) => {
+      const time = Date.parse(iso);
+      return time >= window.start && time < window.end;
+    });
+
+  const stock = (total: number, created: number): number => total - created;
+
+  const growth = (rows: { joined_at: string }[], total: number) => {
+    const created = inWindow(rows.map((row) => row.joined_at)).length;
+    return percentChange(total, Math.max(0, stock(total, created)));
+  };
+
+  const newTodayPoints = countPoints(newToday.map((user) => user.joined_at));
+  const newWeekPoints = countPoints(newWeek.map((user) => user.joined_at));
 
   return [
-    { key: "users", label: "Users", format: "number", range: "All time", total: users.length, by_city: split(users, () => 1), trend: trend(1, 30, users.length / 30), delta_pct: 6 },
-    { key: "phone_verified", label: "Phone-verified users", format: "number", range: "All time", total: phoneVerified.length, by_city: split(phoneVerified, () => 1), trend: trend(2, 30, phoneVerified.length / 30), delta_pct: 4 },
-    { key: "providers", label: "Active providers", format: "number", range: "Last 30 days", total: providers.filter((user) => user.status === "active").length, by_city: split(providers, () => 1), trend: trend(3, 30, providers.length / 30), delta_pct: 9 },
-    { key: "new_today", label: "New registrations", format: "number", range: "Today", total: newToday, by_city: { calabar: 3, uyo: 2 }, trend: trend(4, 30, newToday || 4), delta_pct: 2 },
-    { key: "new_week", label: "New registrations", format: "number", range: "Last 7 days", total: newWeek, by_city: { calabar: 14, uyo: 9 }, trend: trend(5, 7, Math.max(1, newWeek / 7)), delta_pct: 11 },
-    { key: "open_requests", label: "Open service requests", format: "number", range: "Right now", total: 23, by_city: { calabar: 15, uyo: 8 }, trend: trend(6, 30, 22), delta_pct: 3 },
-    { key: "pay_volume", label: "Pay volume", format: "kobo", range: "Last 30 days", total: payTotal, by_city: split(PAYMENTS, (row) => ("amount_kobo" in row ? (row as AdminPayment).amount_kobo : 0)), trend: trend(7, 30, payTotal / 30), delta_pct: 14 },
-    { key: "pay_count", label: "Pay transactions", format: "number", range: "Last 30 days", total: PAY_TRANSACTIONS.length + PAYMENTS.length, by_city: { calabar: 30, uyo: 18 }, trend: trend(8, 30, 2), delta_pct: 7 },
-    { key: "pay_success", label: "Payment success rate", format: "percent", range: "Last 30 days", total: Math.round((paySuccess / payAttempts) * 1000) / 10, by_city: { calabar: 92, uyo: 88 }, trend: trend(9, 30, 90), delta_pct: -1 },
-    { key: "open_disputes", label: "Open disputes", format: "number", range: "Right now", total: openDisputes, by_city: { calabar: 4, uyo: 3 }, trend: trend(10, 30, 7), delta_pct: -12 },
-    { key: "pending_verifications", label: "Pending verifications", format: "number", range: "Right now", total: pendingVerifications, by_city: { calabar: 6, uyo: 5 }, trend: trend(11, 30, 10), delta_pct: 5 },
-    { key: "reported_listings", label: "Reported listings", format: "number", range: "Right now", total: reportedListings, by_city: { calabar: 4, uyo: 3 }, trend: trend(12, 30, 6), delta_pct: -4 },
+    {
+      key: "users",
+      label: "Users",
+      format: "number",
+      range: "All time",
+      total: users.length,
+      by_city: citySplit(users),
+      trend: seriesOf(countPoints(users.map((user) => user.joined_at)), window, "stock"),
+      delta_pct: growth(users, users.length),
+    },
+    {
+      key: "phone_verified",
+      label: "Phone-verified users",
+      format: "number",
+      range: "All time",
+      total: phoneVerified.length,
+      by_city: citySplit(phoneVerified),
+      trend: seriesOf(countPoints(phoneVerified.map((user) => user.joined_at)), window, "stock"),
+      delta_pct: growth(phoneVerified, phoneVerified.length),
+    },
+    {
+      key: "providers",
+      label: "Active providers",
+      format: "number",
+      range: "Right now",
+      total: activeProviders.length,
+      by_city: citySplit(activeProviders),
+      trend: seriesOf(countPoints(activeProviders.map((user) => user.joined_at)), window, "stock"),
+      delta_pct: growth(activeProviders, activeProviders.length),
+    },
+    buildKpi({
+      key: "new_today",
+      label: "New registrations",
+      format: "number",
+      range: "Today",
+      total: newToday.length,
+      points: newTodayPoints,
+      city: citySplit(newToday),
+      mode: "flow",
+      previous: users.filter((user) => user.joined_at.slice(0, 10) === daysFrom(DEMO_NOW, -1).slice(0, 10)).length,
+    }, window),
+    buildKpi({
+      key: "new_week",
+      label: "New registrations",
+      format: "number",
+      range: "Last 7 days",
+      total: newWeek.length,
+      points: newWeekPoints,
+      city: citySplit(newWeek),
+      mode: "flow",
+      previous: users.filter((user) => {
+        const time = Date.parse(user.joined_at);
+        return time >= weekStart - 7 * DAY_MS && time < weekStart;
+      }).length,
+    }, window),
+    buildKpi({
+      key: "pay_volume",
+      label: "Pay volume",
+      format: "kobo",
+      range: rangeLabel,
+      total: payVolume,
+      points: settled.map((payment) => ({ at: payment.created_at, value: payment.amount_kobo })),
+      city: citySplit(settled, (payment) => (payment as AdminPayment).amount_kobo),
+      mode: "flow",
+      previous: previousVolume,
+    }, window),
+    buildKpi({
+      key: "pay_count",
+      label: "Pay attempts",
+      format: "number",
+      range: rangeLabel,
+      total: attempts.length,
+      points: countPoints(attempts.map((payment) => payment.created_at)),
+      city: citySplit(attempts),
+      mode: "flow",
+      previous: PAYMENTS.filter((payment) => {
+        const time = Date.parse(payment.created_at);
+        return time >= window.previousStart && time < window.start;
+      }).length,
+    }, window),
+    buildKpi({
+      key: "pay_success",
+      label: "Payment success rate",
+      format: "percent",
+      range: rangeLabel,
+      total: successRate,
+      points: countPoints(settled.map((payment) => payment.created_at)),
+      city: {
+        calabar: (() => {
+          const rows = attempts.filter((payment) => payment.city === "calabar");
+          const ok = rows.filter((payment) => payment.status === "success" || payment.status === "refunded");
+          return rows.length === 0 ? 0 : Math.round((ok.length / rows.length) * 1000) / 10;
+        })(),
+        uyo: (() => {
+          const rows = attempts.filter((payment) => payment.city === "uyo");
+          const ok = rows.filter((payment) => payment.status === "success" || payment.status === "refunded");
+          return rows.length === 0 ? 0 : Math.round((ok.length / rows.length) * 1000) / 10;
+        })(),
+      },
+      mode: "flow",
+    }, window),
+    {
+      key: "open_disputes",
+      label: "Open disputes",
+      format: "number",
+      range: "Right now",
+      total: openDisputes.length,
+      by_city: citySplit(openDisputes),
+      trend: seriesOf(countPoints(openDisputes.map((dispute) => dispute.opened_at)), window, "stock"),
+      delta_pct: percentChange(
+        openDisputes.length,
+        stock(openDisputes.length, inWindow(openDisputes.map((dispute) => dispute.opened_at)).length),
+      ),
+    },
+    {
+      key: "pending_verifications",
+      label: "Pending verifications",
+      format: "number",
+      range: "Right now",
+      total: pendingVerifications.length,
+      by_city: citySplit(pendingVerifications),
+      trend: seriesOf(countPoints(pendingVerifications.map((item) => item.submitted_at)), window, "stock"),
+      delta_pct: percentChange(
+        pendingVerifications.length,
+        stock(
+          pendingVerifications.length,
+          inWindow(pendingVerifications.map((item) => item.submitted_at)).length,
+        ),
+      ),
+    },
+    {
+      key: "reported_listings",
+      label: "Reported listings",
+      format: "number",
+      range: "Right now",
+      total: reportedListings.length,
+      by_city: citySplit(reportedListings),
+      trend: seriesOf(countPoints(reportedListings.map((listing) => listing.created_at)), window, "stock"),
+      delta_pct: 0,
+    },
+    {
+      key: "open_tickets",
+      label: "Open support tickets",
+      format: "number",
+      range: "Right now",
+      total: openTickets.length,
+      by_city: citySplit(openTickets),
+      trend: seriesOf(countPoints(openTickets.map((ticket) => ticket.created_at)), window, "stock"),
+      delta_pct: 0,
+    },
   ];
+}
+
+/** Hours between an ISO timestamp and the demo clock, floored at zero. */
+const ageHours = (iso: string) => Math.max(0, Math.round((NOW_MS - Date.parse(iso)) / 3_600_000));
+
+/**
+ * The attention list, counted rather than written.
+ *
+ * Each item appears only when its fixture actually has rows, so an empty queue
+ * disappears instead of showing a decorative "3 waiting".
+ */
+export function buildAttention(): AttentionItem[] {
+  const items: AttentionItem[] = [];
+
+  const pending = VERIFICATION_CASES.filter((item) => item.status === "pending");
+  if (pending.length > 0) {
+    const oldest = pending.reduce((min, item) => (item.submitted_at < min ? item.submitted_at : min), pending[0]!.submitted_at);
+    items.push({
+      id: "att-verification",
+      kind: "verification",
+      title: `${pending.length} verification${pending.length === 1 ? "" : "s"} waiting`,
+      detail: `Oldest submitted ${ageHours(oldest)}h ago`,
+      href: "/admin/verification",
+      city: null,
+      priority: ageHours(oldest) >= 24 ? "high" : "medium",
+      age_hours: ageHours(oldest),
+    });
+  }
+
+  const overdue = DISPUTES.filter((dispute) => dispute.status !== "decided" && Date.parse(dispute.sla_due_at) < NOW_MS);
+  if (overdue.length > 0) {
+    items.push({
+      id: "att-disputes",
+      kind: "dispute",
+      title: `${overdue.length} dispute${overdue.length === 1 ? "" : "s"} past SLA`,
+      detail: "The 48-hour promise has lapsed — decide or extend with a reason",
+      href: "/admin/disputes",
+      city: null,
+      priority: "high",
+      age_hours: Math.max(...overdue.map((dispute) => ageHours(dispute.opened_at))),
+    });
+  }
+
+  const refunds = REFUND_REQUESTS.filter((request) => request.status === "pending");
+  if (refunds.length > 0) {
+    items.push({
+      id: "att-refunds",
+      kind: "refund",
+      title: `${refunds.length} refund${refunds.length === 1 ? "" : "s"} awaiting a decision`,
+      detail: "Money is held until finance or an admin approves",
+      href: "/admin/payments",
+      city: null,
+      priority: "high",
+      age_hours: Math.max(...refunds.map((request) => ageHours(request.requested_at))),
+    });
+  }
+
+  const stuck = PAY_TRANSACTIONS.filter((transaction) => transaction.status === "stuck");
+  if (stuck.length > 0) {
+    items.push({
+      id: "att-stuck",
+      kind: "stuck_purchase",
+      title: `${stuck.length} stuck Pay purchase${stuck.length === 1 ? "" : "s"}`,
+      detail: "Customer paid, product not delivered — reverse or retry",
+      href: "/admin/pay",
+      city: null,
+      priority: "medium",
+      age_hours: Math.max(...stuck.map((transaction) => ageHours(transaction.created_at))),
+    });
+  }
+
+  const reported = LISTINGS.filter((listing) => listing.reports > 0 && listing.status !== "removed");
+  if (reported.length > 0) {
+    items.push({
+      id: "att-listings",
+      kind: "reported_listing",
+      title: `${reported.length} listing${reported.length === 1 ? "" : "s"} with open reports`,
+      detail: "Review before the next buyer sees them",
+      href: "/admin/catalog",
+      city: null,
+      priority: "medium",
+      age_hours: Math.max(...reported.map((listing) => ageHours(listing.created_at))),
+    });
+  }
+
+  const breaching = SUPPORT_TICKETS.filter((ticket) => ticket.status !== "resolved" && Date.parse(ticket.sla_due_at) < NOW_MS);
+  if (breaching.length > 0) {
+    items.push({
+      id: "att-tickets",
+      kind: "ticket",
+      title: `${breaching.length} ticket${breaching.length === 1 ? "" : "s"} past the 4-hour SLA`,
+      detail: "Support replies are timed from ticket creation",
+      href: "/admin/support",
+      city: null,
+      priority: "high",
+      age_hours: Math.max(...breaching.map((ticket) => ageHours(ticket.created_at))),
+    });
+  }
+
+  const claims = BUSINESS_CLAIMS.filter((claim) => claim.status === "pending" || claim.status === "needs_call");
+  if (claims.length > 0) {
+    items.push({
+      id: "att-claims",
+      kind: "claim",
+      title: `${claims.length} business claim${claims.length === 1 ? "" : "s"} to check`,
+      detail: "A call confirms the owner before the place changes hands",
+      href: "/admin/claims",
+      city: null,
+      priority: claims.some((claim) => claim.status === "needs_call") ? "medium" : "low",
+      age_hours: Math.max(...claims.map((claim) => ageHours(claim.submitted_at))),
+    });
+  }
+
+  const order: Record<AttentionItem["priority"], number> = { high: 0, medium: 1, low: 2 };
+  return items.sort((a, b) => order[a.priority] - order[b.priority] || b.age_hours - a.age_hours);
+}
+
+/** One call, one consistent set of numbers for the dashboard page. */
+export function buildDashboard(range: AdminRange = "30d"): AdminDashboard {
+  const bookings = TRANSACTIONS.filter((transaction) => transaction.kind === "booking" || transaction.kind === "space");
+  const orders = TRANSACTIONS.filter((transaction) => transaction.kind === "order");
+
+  const group = (rows: AdminTransaction[]) =>
+    Array.from(new Set(rows.map((row) => row.status))).map((status) => ({
+      status,
+      count: rows.filter((row) => row.status === status).length,
+    }));
+
+  const providers = USERS.filter((user) => user.roles.length > 1);
+  const window = rangeWindow(range);
+  const settled = PAYMENTS.filter(
+    (payment) =>
+      (payment.status === "success" || payment.status === "refunded") &&
+      Date.parse(payment.created_at) >= window.start &&
+      Date.parse(payment.created_at) < window.end,
+  );
+
+  return {
+    range,
+    kpis: buildKpis(range),
+    attention: buildAttention(),
+    bookings_by_status: group(bookings),
+    orders_by_status: group(orders),
+    city_split: (["calabar", "uyo"] as AdminCity[]).map((city) => ({
+      city,
+      users: USERS.filter((user) => user.city === city).length,
+      providers: providers.filter((user) => user.city === city).length,
+      gmv_kobo: settled.filter((payment) => payment.city === city).reduce((sum, payment) => sum + payment.amount_kobo, 0),
+    })),
+  };
 }

@@ -105,6 +105,7 @@ import type {
   AdminPayment,
   AdminPlace,
   AdminPlan,
+  AdminRange,
   AdminSession,
   AdminTransaction,
   AdminUser,
@@ -572,7 +573,8 @@ export interface BusinessManageRepo {
 export type AdminActor = { actor: string; role: StaffRole };
 
 export interface AdminRepo {
-  dashboard(): Promise<AdminDashboard>;
+  /** `range` selects the window for every KPI; the response echoes it back. */
+  dashboard(range?: AdminRange): Promise<AdminDashboard>;
   users(params: AdminListParams): Promise<AdminPage<AdminUser>>;
   user(id: string): Promise<{
     user: AdminUser;
