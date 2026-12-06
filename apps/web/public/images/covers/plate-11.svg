@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <title>Proximart cover plate 11</title>
+  <rect width="800" height="600" fill="#FBE9D1"/>
+  <rect x="70" y="70" width="140" height="130" rx="24" fill="#FFFFFF" opacity="0.8"/>
+  <rect x="240" y="70" width="140" height="130" rx="24" fill="#0E4937" opacity="1"/>
+  <rect x="410" y="70" width="140" height="130" rx="24" fill="#0E4937" opacity="1"/>
+  <rect x="580" y="70" width="140" height="130" rx="24" fill="#FFFFFF" opacity="0.8"/>
+  <rect x="70" y="230" width="140" height="130" rx="24" fill="#0E4937" opacity="1"/>
+  <rect x="240" y="230" width="140" height="130" rx="24" fill="#0E4937" opacity="1"/>
+  <rect x="410" y="230" width="140" height="130" rx="24" fill="#FFFFFF" opacity="0.8"/>
+  <rect x="580" y="230" width="140" height="130" rx="24" fill="#0E4937" opacity="1"/>
+  <rect x="70" y="390" width="140" height="130" rx="24" fill="#0E4937" opacity="1"/>
+  <rect x="240" y="390" width="140" height="130" rx="24" fill="#FFFFFF" opacity="0.8"/>
+  <rect x="410" y="390" width="140" height="130" rx="24" fill="#0E4937" opacity="1"/>
+  <rect x="580" y="390" width="140" height="130" rx="24" fill="#0E4937" opacity="1"/>
+  <circle cx="670" cy="120" r="34" fill="#72BF00"/>
+</svg>

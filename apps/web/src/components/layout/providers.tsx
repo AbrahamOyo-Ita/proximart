@@ -1,0 +1,71 @@
+"use client";
+
+import {
+  LinkProvider,
+  OfflineBanner,
+  Toaster,
+  TooltipProvider,
+  useOnlineStatus,
+} from "@proximart/ui";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import { RepoError } from "@proximart/shared";
+
+/**
+ * One provider stack for the whole app, in the order that matters:
+ * Query (server state) → Motion (reduced motion) → Tooltip → Link renderer →
+ * Toaster → offline banner.
+ */
+export function AppProviders({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            // The mock API is chatty and 3% flaky by design; two retries with
+            // backoff is enough to ride out a blip without hiding real errors.
+            retry: (failureCount, error) => {
+              if (error instanceof RepoError && !error.retryable) return false;
+              return failureCount < 2;
+            },
+            staleTime: 30_000,
+            gcTime: 10 * 60_000,
+            refetchOnWindowFocus: false,
+          },
+          mutations: { retry: 0 },
+        },
+      }),
+  );
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <MotionConfig reducedMotion="user">
+        <TooltipProvider delayDuration={250} skipDelayDuration={300}>
+          <LinkProvider
+            renderLink={({ href, className, children: linkChildren, ...rest }) => (
+              <Link
+                href={href}
+                className={className}
+                aria-label={rest["aria-label"]}
+                prefetch={rest.prefetch ?? false}
+              >
+                {linkChildren}
+              </Link>
+            )}
+          >
+            {children}
+            <AppOfflineBanner />
+            <Toaster />
+          </LinkProvider>
+        </TooltipProvider>
+      </MotionConfig>
+    </QueryClientProvider>
+  );
+}
+
+function AppOfflineBanner() {
+  const isOnline = useOnlineStatus();
+  return <OfflineBanner isOffline={!isOnline} position="top" />;
+}

@@ -1,0 +1,233 @@
+# Proximart design system
+
+Calm, premium, local, trustworthy. This document is the written half of the system; `/design` is the
+living half. Both are generated from the same tokens in
+[`packages/ui/src/styles/tokens.css`](../packages/ui/src/styles/tokens.css), and the contrast ratios
+below are measured with the same function the page uses (`apps/web/src/lib/contrast.ts`).
+
+The test for every screen: _would someone in Calabar trust this with their mother's leaky roof, and
+would a Lagos designer believe it came from a product team rather than a template?_ If either answer
+is no, it is not finished.
+
+---
+
+## 1. Colour
+
+Every colour is a token. Components reference utilities (`bg-brand`, `text-ink-muted`), never hex.
+
+### Brand
+
+| Token                           | Hex       | Role                                                      |
+| ------------------------------- | --------- | --------------------------------------------------------- |
+| `--color-teal-600` / `brand`    | `#0E4937` | Primary. Structure, headers, primary buttons, links       |
+| `--color-teal-500`              | `#2A7A62` | Primary hover                                             |
+| `--color-teal-100`              | `#D6E9DF` | Soft dividers inside brand surfaces                       |
+| `--color-teal-50`               | `#EEF6F2` | Brand-tinted surface (chips, secondary buttons)           |
+| `--color-lime-500` / `accent-2` | `#72BF00` | Energy: highlights, badges, focus halo, the one hero word |
+| `--color-lime-200`              | `#C6ED92` | Lime surfaces where text must stay ink                    |
+| `--color-lime-50`               | `#F2FBE4` | Subtle lime wash                                          |
+| `--color-orange-500` / `accent` | `#FF5D00` | Signals only: deals, cart badge, one hero word            |
+| `--color-orange-700`            | `#B03D00` | Orange text on white (the only accessible orange text)    |
+| `--color-beige-200`             | `#FBE9D1` | Warm editorial surface, demo badges, offers               |
+| `--color-beige-300`             | `#F5D5AB` | Beige border / secondary accent                           |
+
+### Surface and text
+
+| Token                        | Hex       | Role                                                            |
+| ---------------------------- | --------- | --------------------------------------------------------------- |
+| `--bg` / `canvas`            | `#F7F8F6` | Page background                                                 |
+| `--surface`                  | `#FFFFFF` | Cards, sheets, inputs                                           |
+| `--surface-muted`            | `#F1F3EF` | Inset panels, disabled surfaces, skeletons                      |
+| `--border` / `line`          | `#E3E7E2` | Decorative borders and dividers only                            |
+| `--color-line-strong`        | `#6E7A73` | Interactive borders (inputs, outline buttons) — 4.47:1 on white |
+| `--text` / `ink`             | `#101A14` | Body and headings                                               |
+| `--text-muted` / `ink-muted` | `#5E6862` | Secondary text — 5.78:1 on white, 5.43:1 on canvas              |
+
+### Status
+
+| Token   | Solid     | Soft      | Ink on soft |
+| ------- | --------- | --------- | ----------- |
+| success | `#0F7B4F` | `#E6F5EC` | `#0A5A39`   |
+| warning | `#A45B00` | `#FDF3E2` | `#7A4300`   |
+| danger  | `#B42318` | `#FDECEB` | `#8A1A12`   |
+| info    | `#1A4FB4` | `#EAF0FD` | `#143D8A`   |
+
+---
+
+## 2. Measured contrast (WCAG 2.2)
+
+| Pair                        | Ratio       | Requirement       | Verdict                                     |
+| --------------------------- | ----------- | ----------------- | ------------------------------------------- |
+| ink on canvas               | **16.71:1** | 4.5 (body)        | AAA                                         |
+| ink on surface              | **17.80:1** | 4.5               | AAA                                         |
+| ink-muted on surface        | **5.78:1**  | 4.5               | AA                                          |
+| ink-muted on canvas         | **5.43:1**  | 4.5               | AA                                          |
+| ink-muted on surface-muted  | **5.18:1**  | 4.5               | AA                                          |
+| white on brand              | **10.36:1** | 4.5               | AAA                                         |
+| white on teal-500           | **5.17:1**  | 4.5               | AA                                          |
+| brand on teal-50            | **9.42:1**  | 4.5               | AAA                                         |
+| ink on beige                | **14.98:1** | 4.5               | AAA                                         |
+| ink on lime-500             | **7.77:1**  | 4.5               | AAA                                         |
+| ink on lime-200             | **13.50:1** | 4.5               | AAA                                         |
+| **white on lime-500**       | **2.29:1**  | 4.5               | **FAIL — never**                            |
+| ink on orange-500           | **5.78:1**  | 4.5               | AA (buttons, badges)                        |
+| white on orange-500         | 3.08:1      | 4.5               | large text only; the orange button uses ink |
+| orange-700 on surface       | **5.98:1**  | 4.5               | AA (orange text, when unavoidable)          |
+| success on surface          | **5.29:1**  | 4.5               | AA                                          |
+| success-ink on success-soft | **7.35:1**  | 4.5               | AAA                                         |
+| warning on surface          | **5.15:1**  | 4.5               | AA                                          |
+| warning-ink on warning-soft | **7.26:1**  | 4.5               | AAA                                         |
+| danger on surface           | **6.57:1**  | 4.5               | AAA                                         |
+| danger-ink on danger-soft   | **8.21:1**  | 4.5               | AAA                                         |
+| info on surface             | **7.44:1**  | 4.5               | AAA                                         |
+| info-ink on info-soft       | **8.90:1**  | 4.5               | AAA                                         |
+| line-strong vs surface      | **4.47:1**  | 3.0 (UI boundary) | Pass                                        |
+
+**Rules that follow from the table**
+
+- Lime is a surface and a halo, never text on white (2.29:1) and never a thin icon on white.
+- Orange is a signal, not a colour scheme: deals, cart badge, one highlighted word in the hero. Body
+  text is never orange on white; the accessible orange for text is `orange-700`.
+- Buttons on orange use ink text; white-on-orange survives only at large sizes and is avoided.
+- `line` (`#E3E7E2`) is decorative. Anything interactive uses `line-strong` to clear WCAG 1.4.11.
+
+### Focus ring
+
+The brief asks for `brand-lime` at 60% with a 2px offset. Measured, that ring is **1.52:1** on white —
+below the 3:1 that 1.4.11 requires for focus indicators. The system keeps the lime at 60% as a soft
+halo and pairs it with a 2px teal line (10.36:1 on white, 8.72:1 on beige):
+
+```css
+outline: 2px solid var(--focus-ring-line); /* teal-600 */
+outline-offset: 2px;
+box-shadow: 0 0 0 6px var(--focus-ring-color); /* lime 60% */
+```
+
+Same colour story, accessible in every pairing. `focus-ring` and `focus-ring-inverse` are the only
+approved utilities.
+
+---
+
+## 3. Typography
+
+Inter for everything; **Bricolage Grotesque 700 only for `text-display`** (the hero headline). Both are
+self-hosted via `next/font/local` from `apps/web/src/fonts/`.
+
+| Token          | Size                 | Line height | Tracking | Use                     |
+| -------------- | -------------------- | ----------- | -------- | ----------------------- |
+| `text-display` | `clamp(36px → 56px)` | 1.05        | −0.02em  | Hero only               |
+| `text-h1`      | `clamp(28 → 40px)`   | 1.1         | −0.02em  | Page title              |
+| `text-h2`      | `clamp(24 → 32px)`   | 1.19        | −0.01em  | Section title           |
+| `text-h3`      | 24px                 | 1.25        | −0.01em  | Card group title        |
+| `text-title`   | 20px                 | 1.4         | −0.005em | Card title, sheet title |
+| `text-body-lg` | 18px                 | 1.56        | 0        | Lead paragraph          |
+| `text-body`    | 16px                 | 1.5         | 0        | Default                 |
+| `text-body-sm` | 14px                 | 1.43        | 0        | Secondary               |
+| `text-caption` | 12px                 | 1.33        | 0        | Metadata, labels        |
+
+Rules: never below 12px. Body copy is 16px on phones (iOS zoom). Prices and any number that changes
+use `.tabular`. Display/h1 tracking is `-0.02em`; do not tighten body text.
+
+---
+
+## 4. Spacing, radius, elevation
+
+- **Spacing** is the 4px grid: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96.
+- **Radius**: `sm` 8 · `md` 12 · `lg` 16 · `xl` 24 · `2xl` 32 · `full`. Cards are `lg`; buttons `md`
+  (sm size uses `sm`); inputs `md`; sheets `xl` on the leading corners.
+- **Shadows — exactly two**, plus none:
+  - `--shadow-sm`: `0 1px 2px rgb(16 26 20 / .04), 0 1px 3px rgb(16 26 20 / .06)`
+  - `--shadow-md`: `0 4px 8px -2px rgb(16 26 20 / .06), 0 12px 24px -6px rgb(16 26 20 / .1)`
+  - No glassmorphism. No gradients except the single radial `--hero-glow` behind the hero image.
+
+---
+
+## 5. Motion
+
+| Token             | Value                          | Use                               |
+| ----------------- | ------------------------------ | --------------------------------- |
+| `--duration-fast` | 150ms                          | hover, press, focus               |
+| `--duration-base` | 240ms                          | enter, expand, tabs               |
+| `--duration-slow` | 450ms                          | sheets, drawers, page transitions |
+| `--ease-out`      | `cubic-bezier(.22, 1, .36, 1)` | anything arriving                 |
+| `--ease-in-out`   | `cubic-bezier(.65, 0, .35, 1)` | anything moving within the page   |
+
+Rules: animate `transform` and `opacity` only. Reduced motion is handled in one place —
+`useReducedMotion()` in `packages/ui/src/lib/use-reduced-motion.ts` — with a global CSS net as backup.
+Never animate layout properties on a list.
+
+---
+
+## 6. Components
+
+Every primitive lives in `packages/ui`, forwards refs, accepts `className`, and is keyboard operable.
+Every interactive target is at least 44×44 (small buttons use a 44px hit area even when they look
+smaller). The eight states — default, hover, pressed, focus-visible, loading, disabled, error,
+selected — are rendered on `/design`; a component without them is not done.
+
+| Group     | Components                                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Actions   | Button (6 variants × 3 sizes), IconButton (aria-label required)                                                                                  |
+| Inputs    | Input, Textarea, Select, Combobox, Checkbox, Radio, Switch, OTPInput, PhoneInput, PasswordInput (+ strength), SearchInput                        |
+| Selection | Chip, FilterChip, Tabs (Motion `layoutId` indicator), SegmentedControl                                                                           |
+| Signals   | Badge, DemoBadge, VerificationBadge (6 levels), VerificationSummary, IntegrityScore (ring + breakdown sheet), RatingStars, RatingInput, PriceTag |
+| Identity  | Avatar, AvatarGroup                                                                                                                              |
+| Structure | Card (+ Header/Title/Body/Footer), Divider, Kbd, Breadcrumbs, Pagination, Stepper, ProgressBar, Skeleton                                         |
+| Listings  | ProfessionalCard, ProductCard, RentalCard, SpaceCard, PlaceCard, StoreCard + matching skeletons, InfiniteList (TanStack Virtual), Carousel       |
+| Feedback  | EmptyState, ErrorState, OfflineBanner, Toast (Sonner), Tooltip                                                                                   |
+| Overlays  | Dialog, Sheet (bottom on phone, side on desktop, swipe to dismiss), Drawer, Popover, DropdownMenu                                                |
+
+### Verification badges
+
+Six levels, in the order they are shown: `identity`, `business`, `category`, `field`, `payout`,
+`phone`. The copy is imported from `verificationCopy` in `packages/shared` — no screen may reword it,
+because the whole point is that a badge states exactly what was checked **and** that it is not a
+quality guarantee.
+
+### Integrity Score
+
+0–100, four bands: `building` (0–39), `fair` (40–59), `strong` (60–79), `excellent` (80–100). The
+ring uses the band colour; tapping opens a sheet with the six weighted components (verification,
+completed jobs, review quality, resolution rate, responsiveness, tenure), each with a plain-language
+explanation and the arithmetic that produced the score. Scores are never shown without a way to see
+why.
+
+### Money display
+
+`PriceTag` takes integer kobo. It prints
+`Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 })` — e.g.
+`4500000 → ₦45,000`. `from` prefixes a starting price, `unit` appends `/day` or `/night`, and a
+`compareAtKobo` renders the struck-through price plus the discount percentage.
+
+---
+
+## 7. Layout and responsiveness
+
+- Container: `pm-container` — max 1180px, 16px gutters on phones, 24px from `sm`.
+- Breakpoints: phone `< 768`, tablet `768–1279`, desktop `≥ 1280`.
+- Phone: bottom tab bar (`Home / Explore / Pay / Activity / Account`, Pay emphasised in the centre),
+  top bar with city switcher, chat, bell and avatar.
+- Tablet/desktop: 248px left rail, same top bar. The bottom bar disappears.
+- Safe areas: `pm-safe-bottom` and the tab-bar height variables keep the bar off iOS home indicators.
+- No horizontal scrolling at 360px, ever. Cards use `min-w-0` + truncation rather than overflowing.
+
+---
+
+## 8. Copy voice
+
+Direct, warm, specific. Short sentences. Nigerian English spellings and references (Naira, Calabar,
+Uyo, "light" for electricity). Never hype, never exclamation marks in system copy, never "Oops!".
+
+- Errors say what happened, what it means for the person, and what to do next.
+- Empty states invite an action, not an apology.
+- Trust copy is precise: "We checked a government ID" beats "Fully verified".
+
+---
+
+## 9. Adding to the system
+
+1. Add or reuse a token in `tokens.css`; never inline a colour.
+2. Build the component in `packages/ui` with all eight states and a testable accessible name.
+3. Render it on `/design` and screenshot it at 360px and 1280px.
+4. Update this document (and the contrast table if you introduced a colour pair).
+5. Run `pnpm typecheck && pnpm lint && pnpm test`.

@@ -1,0 +1,26 @@
+{
+  "name": "proximart",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @proximart/web dev",
+    "build": "pnpm --filter @proximart/web build",
+    "start": "pnpm --filter @proximart/web start",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm --filter @proximart/web test",
+    "test:watch": "pnpm --filter @proximart/web test:watch",
+    "e2e": "pnpm --filter @proximart/web e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.8.2",
+    "prettier-plugin-tailwindcss": "0.7.4",
+    "typescript": "5.9.3"
+  }
+}
