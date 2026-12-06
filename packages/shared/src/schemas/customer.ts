@@ -156,6 +156,14 @@ export const DISPUTE_OUTCOME_LABELS: Record<DisputeOutcome, string> = {
 export const disputeStatusSchema = z.enum(["open", "awaiting_response", "in_review", "resolved", "appealed"]);
 export type DisputeStatus = z.infer<typeof disputeStatusSchema>;
 
+export const DISPUTE_STATUS_LABELS: Record<DisputeStatus, string> = {
+  open: "Open",
+  awaiting_response: "Waiting for their side",
+  in_review: "Being reviewed",
+  resolved: "Resolved",
+  appealed: "Under appeal",
+};
+
 export const disputeSchema = z.object({
   id: uuidSchema,
   reference: z.string(),

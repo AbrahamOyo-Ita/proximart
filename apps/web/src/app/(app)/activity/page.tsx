@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Avatar,
   Badge,
   Card,
   EmptyState,
@@ -17,22 +16,23 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   useBookings,
-  useConversations,
-  useNotifications,
+  useDisputes,
   useOrders,
-  useServiceRequests,
   useQuotes,
+  useServiceRequests,
 } from "@/features/activity/queries";
+import { DISPUTE_STATUS_LABELS } from "@proximart/shared";
 import { formatDate, formatDay, formatRelative, formatTime } from "@/lib/dates";
 import { formatNaira } from "@/lib/money";
 import { useSessionStore } from "@/stores/session-store";
 
 const TABS = [
+  { value: "requests", label: "Requests" },
   { value: "bookings", label: "Bookings" },
   { value: "orders", label: "Orders" },
-  { value: "requests", label: "Requests" },
-  { value: "messages", label: "Messages" },
-  { value: "notifications", label: "Notifications" },
+  { value: "rentals", label: "Rentals" },
+  { value: "spaces", label: "Spaces" },
+  { value: "disputes", label: "Disputes" },
 ] as const;
 
 type TabValue = (typeof TABS)[number]["value"];
@@ -43,7 +43,7 @@ type TabValue = (typeof TABS)[number]["value"];
  * loading, empty and error states.
  */
 export default function ActivityPage() {
-  const [tab, setTab] = useState<TabValue>("bookings");
+  const [tab, setTab] = useState<TabValue>("requests");
   const isAuthenticated = useSessionStore((state) => state.isAuthenticated);
 
   return (
@@ -51,8 +51,28 @@ export default function ActivityPage() {
       <header className="flex flex-col gap-1">
         <h1 className="text-h2 font-semibold text-ink">Activity</h1>
         <p className="text-body-sm text-ink-muted">
-          Bookings, orders, quote requests, messages and notifications.
+          Requests, bookings, orders, rentals, spaces and cases — with the money trail attached.
         </p>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/activity/requests/new"
+            className="inline-flex h-10 items-center rounded-md bg-brand px-4 text-body-sm font-medium text-white hover:bg-teal-500 focus-visible:focus-ring-inverse"
+          >
+            New request
+          </Link>
+          <Link
+            href="/chat"
+            className="inline-flex h-10 items-center rounded-md border border-line-strong bg-surface px-4 text-body-sm font-medium text-ink hover:bg-surface-muted"
+          >
+            Messages
+          </Link>
+          <Link
+            href="/notifications"
+            className="inline-flex h-10 items-center rounded-md border border-line-strong bg-surface px-4 text-body-sm font-medium text-ink hover:bg-surface-muted"
+          >
+            Notifications
+          </Link>
+        </div>
       </header>
 
       {!isAuthenticated ? (
@@ -82,20 +102,23 @@ export default function ActivityPage() {
             ))}
           </TabsList>
 
+          <TabsContent value="requests" className="pt-4">
+            <RequestsTab />
+          </TabsContent>
           <TabsContent value="bookings" className="pt-4">
             <BookingsTab />
           </TabsContent>
           <TabsContent value="orders" className="pt-4">
             <OrdersTab />
           </TabsContent>
-          <TabsContent value="requests" className="pt-4">
-            <RequestsTab />
+          <TabsContent value="rentals" className="pt-4">
+            <RentalsTab />
           </TabsContent>
-          <TabsContent value="messages" className="pt-4">
-            <MessagesTab />
+          <TabsContent value="spaces" className="pt-4">
+            <SpacesTab />
           </TabsContent>
-          <TabsContent value="notifications" className="pt-4">
-            <NotificationsTab />
+          <TabsContent value="disputes" className="pt-4">
+            <DisputesTab />
           </TabsContent>
         </Tabs>
       )}
@@ -145,7 +168,12 @@ function BookingsTab() {
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <span className="text-caption text-ink-muted">{booking.reference}</span>
-                <h2 className="text-body font-semibold text-ink">{booking.service_name}</h2>
+                <Link
+                  href={`/activity/bookings/${booking.id}`}
+                  className="text-body font-semibold text-ink hover:underline"
+                >
+                  {booking.service_name}
+                </Link>
                 <p className="text-body-sm text-ink-muted">
                   with {booking.professional_name} · {booking.address}
                 </p>
@@ -282,6 +310,27 @@ function RequestsTab() {
 
   return (
     <div className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-2">
+        {(requests.data ?? []).map((request) => (
+          <li key={request.id}>
+            <Link
+              href={`/activity/requests/${request.id}`}
+              className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface p-3 hover:bg-surface-muted focus-visible:focus-ring"
+            >
+              <span className="min-w-0">
+                <span className="block truncate text-body-sm font-semibold text-ink">{request.title}</span>
+                <span className="block text-caption text-ink-muted">
+                  {request.quote_count} quote{request.quote_count === 1 ? "" : "s"} · {request.status.replace(/_/g, " ")}
+                </span>
+              </span>
+              <span aria-hidden="true" className="text-ink-muted">
+                →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
       <Card className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-body font-semibold text-ink">{first.title}</h2>
@@ -331,110 +380,89 @@ function RequestsTab() {
   );
 }
 
-function MessagesTab() {
-  const conversations = useConversations();
-
-  if (conversations.isPending) return <ListSkeleton rows={3} />;
-
-  if (conversations.isError) {
-    return (
-      <ErrorState
-        title="Messages could not load"
-        description="Your chats are not lost. Try again."
-        onRetry={() => void conversations.refetch()}
-      />
-    );
-  }
-
-  if ((conversations.data ?? []).length === 0) {
-    return (
-      <EmptyState
-        illustration="no-messages"
-        title="No messages"
-        body="Chats with professionals and vendors appear here, with the job attached."
-      />
-    );
-  }
-
+/**
+ * Rentals and spaces live in the schedule, not the listings: what is out, what is
+ * due back, and what the deposit is doing.
+ */
+function RentalsTab() {
   return (
-    <ul className="flex flex-col gap-2">
-      {(conversations.data ?? []).map((conversation) => (
-        <li key={conversation.id}>
-          <div className="flex items-start gap-3 rounded-lg border border-line bg-surface p-3 shadow-sm">
-            <Avatar
-              name={conversation.participant_name}
-              src={conversation.participant_avatar_url || null}
-              size="md"
-              status={conversation.is_online ? "online" : "offline"}
-            />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-body-sm font-semibold text-ink">
-                  {conversation.participant_name}
-                </span>
-                <span className="shrink-0 text-[11px] text-ink-muted">
-                  {formatRelative(conversation.last_message_at)}
-                </span>
-              </div>
-              <span className="truncate text-caption text-ink-muted">{conversation.subject}</span>
-              <span className="mt-0.5 line-clamp-1 text-body-sm text-ink">
-                {conversation.last_message}
-              </span>
-            </div>
-            {conversation.unread_count > 0 ? (
-              <span className="mt-1 flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-ink">
-                {conversation.unread_count}
-              </span>
-            ) : null}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <EmptyState
+      illustration="no-orders"
+      title="Nothing out on rent"
+      body="When you rent a camera, a tool or a hall, the handover, return dates and deposit status live here."
+      action={
+        <Link
+          href="/search?type=rentals"
+          className="inline-flex h-11 items-center rounded-md bg-brand px-4 text-body-sm font-medium text-white hover:bg-teal-500"
+        >
+          Browse rentals
+        </Link>
+      }
+    />
   );
 }
 
-function NotificationsTab() {
-  const notifications = useNotifications();
+function SpacesTab() {
+  return (
+    <EmptyState
+      illustration="no-bookings"
+      title="No space bookings"
+      body="Halls, short lets and studios you book appear here with check-in times and the host's details."
+      action={
+        <Link
+          href="/search?type=spaces"
+          className="inline-flex h-11 items-center rounded-md bg-brand px-4 text-body-sm font-medium text-white hover:bg-teal-500"
+        >
+          Browse spaces
+        </Link>
+      }
+    />
+  );
+}
 
-  if (notifications.isPending) return <ListSkeleton rows={3} />;
-  if (notifications.isError) {
+function DisputesTab() {
+  const disputes = useDisputes();
+
+  if (disputes.isPending) return <ListSkeleton rows={2} />;
+  if (disputes.isError) {
     return (
       <ErrorState
-        title="Notifications could not load"
-        onRetry={() => void notifications.refetch()}
+        title="Cases could not load"
+        description="Nothing has been closed. Try again."
+        onRetry={() => void disputes.refetch()}
       />
     );
   }
-  if ((notifications.data ?? []).length === 0) {
+  if ((disputes.data ?? []).length === 0) {
     return (
       <EmptyState
         illustration="no-messages"
-        title="Nothing to catch up on"
-        body="Bookings, orders, payments and reviews will show up here."
+        title="No open cases"
+        body="That is the good outcome. If something goes wrong, open a case from the booking or order and both sides get heard."
       />
     );
   }
 
   return (
     <ul className="flex flex-col gap-2">
-      {(notifications.data ?? []).map((notification) => (
-        <li
-          key={notification.id}
-          className="flex flex-col gap-0.5 rounded-lg border border-line bg-surface p-3 shadow-sm"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className={
-                notification.read ? "text-body-sm text-ink" : "text-body-sm font-semibold text-ink"
-              }
-            >
-              {notification.title}
+      {(disputes.data ?? []).map((dispute) => (
+        <li key={dispute.id}>
+          <Link
+            href={`/activity/disputes/${dispute.id}`}
+            className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface p-3 hover:bg-surface-muted focus-visible:focus-ring"
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-body-sm font-semibold text-ink">
+                {dispute.subject_label}
+              </span>
+              <span className="block text-caption text-ink-muted">
+                {dispute.reference} · {DISPUTE_STATUS_LABELS[dispute.status]}
+              </span>
             </span>
-            <span className="text-[11px] text-ink-muted">
-              {formatRelative(notification.created_at)}
-            </span>
-          </div>
-          <p className="text-body-sm text-ink-muted">{notification.body}</p>
+            <Badge tone={dispute.status === "resolved" ? "success" : "warning"} size="sm">
+              {DISPUTE_STATUS_LABELS[dispute.status]}
+            </Badge>
+          </Link>
         </li>
       ))}
     </ul>

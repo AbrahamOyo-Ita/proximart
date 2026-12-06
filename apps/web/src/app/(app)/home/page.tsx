@@ -20,6 +20,7 @@ import { useDeals } from "@/features/deals/queries";
 import { useSessionStore } from "@/stores/session-store";
 import { useUiStore } from "@/stores/ui-store";
 import { formatDay, formatTime } from "@/lib/dates";
+import { ActiveStrip } from "@/components/home-app/active-strip";
 import { formatNaira } from "@/lib/money";
 
 /**
@@ -73,6 +74,8 @@ export default function AppHomePage() {
           </div>
         </div>
       </header>
+
+      <ActiveStrip />
 
       <section aria-labelledby="quick-actions" className="flex flex-col gap-3">
         <h2 id="quick-actions" className="text-title font-semibold text-ink">
