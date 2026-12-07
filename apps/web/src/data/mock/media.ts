@@ -9,17 +9,24 @@ import type {
 /**
  * Imagery for seeded records.
  *
- * These are Proximart's own illustrations — category spot art and illustrated
- * portraits — not stock photos: the production build is meant to carry
- * licensed photography of Nigerian people and places (see docs/design-system.md
- * § Imagery). Keeping every URL in this one file means swapping in real
- * photography is a one-file change: drop the files in /public/images and point
- * these functions at them.
+ * Every slot is a photograph under `/public/images/photos`. These are
+ * AI-generated demo photographs, not licensed stock — the production build
+ * still needs real photography of Nigerian people and places (see
+ * docs/design-system.md § Imagery). Every URL lives in this one file, so
+ * swapping in licensed photography with the same filenames is a one-file (or
+ * zero-file) change.
  */
-const art = (key: string) => `/images/art/${key}.svg`;
+const art = (key: string) => `/images/photos/${key}.jpg`;
 
-/** The original abstract plates, still used where no category applies. */
-const cover = (index: number) => `/images/covers/plate-${String(index).padStart(2, "0")}.svg`;
+/**
+ * Job photos and evidence shots. Five documentary images cover the sixteen
+ * `plate-*` slots; anything that asks for a plate gets a stable one.
+ */
+export const PLATE_COUNT = 5;
+export const platePhoto = (index: number) =>
+  art(`plate-${String(((Math.max(1, Math.floor(index)) - 1) % PLATE_COUNT) + 1).padStart(2, "0")}`);
+
+const cover = (index: number) => platePhoto(index);
 
 export const COVERS = {
   services: [art("work-tools"), art("work-electric"), art("work-paint"), art("work-craft")],
@@ -66,8 +73,13 @@ export function storeArt(category: StoreCategory, index = 0): string {
   return art(index % 2 === 0 ? "store-front" : "store-front-2");
 }
 
+/** A supermarket aisle and a grocery stall are the same place to a shopper. */
+const PLACE_PHOTO_ALIASES: Partial<Record<PlaceCategory, string>> = {
+  supermarket: "shop-groceries",
+};
+
 export function placeArt(category: PlaceCategory): string {
-  return art(`place-${category}`);
+  return art(PLACE_PHOTO_ALIASES[category] ?? `place-${category}`);
 }
 
 const WORK_ART: Record<ProfessionalCategory, [string, string, string]> = {
@@ -89,13 +101,13 @@ const WORK_ART: Record<ProfessionalCategory, [string, string, string]> = {
   event_planner: ["rental-event", "space-event_hall", "rental-sound"],
 };
 
-/** Portfolio art for a trade: three drawings of that trade's work, nothing generic. */
+/** Portfolio photos for a trade: three pictures of that trade's work, nothing generic. */
 export function workArt(category: ProfessionalCategory): string[] {
   return WORK_ART[category].map(art);
 }
 
 /*
- * Illustrated portraits. Pools follow the first name so a drawing never
+ * Portrait photographs. Pools follow the first name so a face never
  * contradicts it; names used for anyone get the neutral pool.
  */
 const FEMININE = new Set([
@@ -112,7 +124,7 @@ export function createPortraitPicker(): (fullName: string) => string {
   const next = { f: 0, m: 0, n: 0 };
   return (fullName) => {
     const first = fullName.split(" ")[0] ?? fullName;
-    if (first === "Aisha") return "/images/people/f-05.svg";
+    if (first === "Aisha") return "/images/photos/people/f-05.jpg";
     const [pool, size] = FEMININE.has(first) ? (["f", 7] as const) : NEUTRAL.has(first) ? (["n", 4] as const) : (["m", 7] as const);
     // f-05 (hijab) is kept for Aisha; skip it in the rotation.
     let pick = (next[pool] % size) + 1;
@@ -121,7 +133,7 @@ export function createPortraitPicker(): (fullName: string) => string {
       pick = (next.f % size) + 1;
       next.f += 1;
     }
-    return `/images/people/${pool}-${String(pick).padStart(2, "0")}.svg`;
+    return `/images/photos/people/${pool}-${String(pick).padStart(2, "0")}.jpg`;
   };
 }
 

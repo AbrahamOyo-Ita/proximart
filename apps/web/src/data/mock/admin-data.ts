@@ -32,6 +32,7 @@ import type {
   AttentionItem,
 } from "@proximart/shared";
 import { ADMIN_RANGES } from "@proximart/shared";
+import { platePhoto } from "./media";
 import { DEMO_NOW, createRng, daysFrom } from "./random";
 
 /**
@@ -236,7 +237,7 @@ export const LISTINGS: AdminListing[] = Array.from({ length: 42 }, (_, index) =>
     status: reported ? "pending" : index === 17 ? "removed" : "live",
     reports: reported ? rng.int(1, 4) : 0,
     reason: index === 17 ? "Counterfeit phone reported by three buyers" : null,
-    images: [`/images/covers/plate-${String((index % 12) + 1).padStart(2, "0")}.svg`],
+    images: [platePhoto(index + 1)],
     created_at: at(-(index % 30), 9),
     area: areaFor(index, c),
   } as AdminListing & { area: string };
@@ -369,7 +370,7 @@ export const DISPUTES: DisputeCase[] = Array.from({ length: 7 }, (_, index) => {
     provider_statement:
       "I fixed the fault I was called for. The new fault is on a different circuit and I offered to return for the cost of materials only.",
     evidence: [
-      { id: `ev-${index}-1`, label: "Socket photo", kind: "photo" as const, url: `/images/covers/plate-0${(index % 8) + 1}.svg` },
+      { id: `ev-${index}-1`, label: "Socket photo", kind: "photo" as const, url: platePhoto(index + 1) },
       { id: `ev-${index}-2`, label: "Receipt", kind: "receipt" as const, url: null },
       { id: `ev-${index}-3`, label: "Chat with the pro", kind: "message" as const, url: null },
     ],

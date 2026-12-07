@@ -175,13 +175,13 @@ function RouteArt() {
       <div className="absolute top-6 right-5 hidden sm:block">
         <div className="relative w-44">
           <MiniListing
-            art="/images/art/space-short_let.svg"
+            art="/images/photos/space-short_let.jpg"
             title="Ewet Housing short let"
             place="Uyo"
             className="absolute -top-3 -left-8 w-40 -rotate-6 opacity-90"
           />
           <MiniListing
-            art="/images/art/rental-camera.svg"
+            art="/images/photos/rental-camera.jpg"
             title="Sony A7 III kit"
             place="Marian, Calabar"
             className="relative rotate-2"

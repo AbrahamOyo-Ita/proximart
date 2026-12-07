@@ -833,7 +833,7 @@ export function blankRental(id: string, publicSlug: string): ManagedRental {
     id,
     public_slug: publicSlug,
     name: "",
-    image: "/images/covers/plate-09.svg",
+    image: "/images/photos/plate-04.jpg",
     hourly_kobo: 0,
     daily_kobo: 0,
     weekly_kobo: 0,

@@ -488,7 +488,7 @@ export function PortfolioPanel() {
             variant="outline"
             onClick={() =>
               add.mutate(
-                { title: "New job photo", note: "Add a short note", image: "/images/covers/plate-06.svg" },
+                { title: "New job photo", note: "Add a short note", image: "/images/photos/plate-03.jpg" },
                 { onSuccess: () => toast.success("Photo added", { description: "Edit the title and note to finish it." }) },
               )
             }

@@ -221,10 +221,21 @@ of three.
 
 ### Imagery
 
-All pictures are local SVG illustrations (`public/images`): `art/` category spot drawings, `people/`
-flat portraits, `maps/` grayscale street maps of Calabar and Uyo (illustrative, labelled "not to
-scale"). `data/mock/media.ts` is the only place that picks a picture, so real photography is a change to
-that one file.
+Every photographic slot is a local JPEG in `public/images/photos/` — 1,200 px max, quality 82, served
+through a plain `<img>` with `object-cover` and a "No photo yet" fallback if a file is missing.
+`data/mock/media.ts` still owns the choice: one function per family (`shopArt`, `storeArt`,
+`rentalArt`, `spaceArt`, `placeArt`, `workArt`, `platePhoto`) plus a portrait picker, so moving to
+licensed photography is a change to one file — or to none, if filenames match.
+
+**These are AI-generated demo photographs, not licensed stock.** They exist so screens can be judged
+with faces and objects in them, and by definition they are not pictures of real Proximart users,
+shops or venues. A production build must replace them with licensed photography of Nigerian people
+and places, and must never present a synthetic face as a real professional. Sixteen `plate-*`
+evidence slots share five job photographs, and `supermarket` borrows the grocery-aisle picture.
+
+`maps/` stays illustrative — grayscale street maps of Calabar and Uyo, labelled "not to scale" — and
+`packages/ui` keeps its line illustrations for empty states and trust copy, which are diagrams, not
+photography.
 
 ### Pickers are ours, never the browser's
 
