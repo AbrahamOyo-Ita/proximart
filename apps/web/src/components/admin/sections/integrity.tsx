@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Badge, Button, Input, Select, toast } from "@proximart/ui";
 import type { IntegrityEvent } from "@proximart/shared";
+import { formatIntegrityScore } from "@proximart/shared";
 import {
   useAddIntegrityEvent,
   useAdminUsers,
@@ -29,7 +30,7 @@ export function IntegritySection() {
 
   const userOptions = (users.data?.items ?? []).map((user) => ({
     value: user.id,
-    label: `${user.name} · ${user.integrity_score}/100`,
+    label: `${user.name} · ${formatIntegrityScore(user.integrity_score)}`,
   }));
 
   const rows = (events.data ?? []).filter((event) => {

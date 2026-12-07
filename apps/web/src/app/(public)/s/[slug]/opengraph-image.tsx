@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { formatIntegrityScore } from "@proximart/shared";
 import { getStoreDetail } from "@/features/detail/data.server";
 
 export const size = { width: 1200, height: 630 };
@@ -31,7 +32,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             {store ? `${store.product_count} products` : ""}
           </span>
           <span style={{ background: "rgba(14,73,55,0.12)", borderRadius: 999, padding: "12px 24px", fontSize: 24, color: "#0e4937" }}>
-            Integrity {store?.integrity_score ?? 80}/100
+            {store ? `Integrity ${formatIntegrityScore(store.integrity_score)}` : ""}
           </span>
         </div>
         <div style={{ fontSize: 22, color: "#5e6862" }}>proximart.ng · Calabar</div>

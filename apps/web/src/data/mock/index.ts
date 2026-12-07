@@ -278,10 +278,11 @@ export const mockRepositories: Repositories = {
             rows = sortBy(
               rows,
               (a, b) =>
-                b.integrity_score +
+                // A new provider ranks as a mid score, not as zero.
+                (b.integrity_score ?? 60) +
                 b.rating * 4 +
                 (b.is_available ? 3 : 0) -
-                (a.integrity_score + a.rating * 4 + (a.is_available ? 3 : 0)),
+                ((a.integrity_score ?? 60) + a.rating * 4 + (a.is_available ? 3 : 0)),
             );
         }
 
@@ -524,7 +525,7 @@ export const mockRepositories: Repositories = {
 
   trust: {
     getIntegrityBreakdown: (subjectId, score) =>
-      simulate(() => buildIntegrityBreakdown(subjectId, score)),
+      simulate(() => (score === null ? null : buildIntegrityBreakdown(subjectId, score))),
   },
 
   cart: {
@@ -666,7 +667,7 @@ export const fixtures = {
   request: SERVICE_REQUESTS[0] as ServiceRequest,
   billPurchase: BILL_PURCHASES[0] as NonNullable<(typeof BILL_PURCHASES)[number]>,
   cartItem: cartItemFromId(PRODUCTS[0]!.id, 1) as CartItem,
-  breakdown: buildIntegrityBreakdown(PROFESSIONALS[0]!.id, PROFESSIONALS[0]!.integrity_score),
+  breakdown: buildIntegrityBreakdown(PROFESSIONALS[0]!.id, PROFESSIONALS[0]!.integrity_score ?? 0),
 };
 
 export type { CursorPage };

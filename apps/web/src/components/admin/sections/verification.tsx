@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Badge, Button, toast } from "@proximart/ui";
 import { Eye, FileCheck2, Lock } from "lucide-react";
 import type { VerificationCase } from "@proximart/shared";
+import { formatIntegrityScore } from "@proximart/shared";
 import {
   useDecideVerification,
   useLogDocumentView,
@@ -199,7 +200,7 @@ export function VerificationSection() {
                   <DetailRow label="Joined">{formatDateTime(record.profile.joined_at)}</DetailRow>
                   <DetailRow label="Jobs completed">{record.profile.jobs_completed}</DetailRow>
                   <DetailRow label="Rating">{record.profile.rating.toFixed(1)} / 5</DetailRow>
-                  <DetailRow label="Integrity">{record.profile.integrity_score}/100</DetailRow>
+                  <DetailRow label="Integrity">{formatIntegrityScore(record.profile.integrity_score)}</DetailRow>
                   <DetailRow label="Prior rejections">
                     <span className={record.profile.previous_rejections > 0 ? "text-warning-ink" : ""}>
                       {record.profile.previous_rejections}

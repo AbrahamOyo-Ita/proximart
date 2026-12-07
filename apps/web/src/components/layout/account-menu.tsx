@@ -50,7 +50,7 @@ export function AccountMenu() {
         <div className="px-3 pb-2">
           <Badge tone="brand" size="sm">
             <ShieldCheck aria-hidden="true" />
-            Integrity {profile?.integrity_score ?? "—"}
+            {profile?.integrity_score == null ? "New provider" : `Integrity ${profile.integrity_score}`}
           </Badge>
         </div>
 

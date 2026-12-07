@@ -24,6 +24,8 @@ export const slugSchema = z
 
 export const ratingSchema = z.number().min(0).max(5);
 export const scoreSchema = z.int().min(0).max(100);
+/** Integrity Score as stored: `null` until a provider has enough history (new provider). */
+export const integrityScoreSchema = scoreSchema.nullable();
 export const percentSchema = z.number().min(0).max(100);
 
 export const imageSchema = z.object({

@@ -226,7 +226,8 @@ export interface ReviewsRepo {
 }
 
 export interface TrustRepo {
-  getIntegrityBreakdown(subjectId: string, score: number): Promise<IntegrityBreakdown>;
+  /** `null` for a new provider, who has no score yet. */
+  getIntegrityBreakdown(subjectId: string, score: number | null): Promise<IntegrityBreakdown | null>;
 }
 
 export interface CartRepo {

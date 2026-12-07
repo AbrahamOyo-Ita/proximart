@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isoDateSchema, scoreSchema, uuidSchema } from "./common";
+import { integrityScoreSchema, isoDateSchema, uuidSchema } from "./common";
 
 export const roleSchema = z.enum([
   "visitor",
@@ -89,7 +89,7 @@ export const profileSchema = z.object({
   area_id: uuidSchema,
   avatar_url: z.string().nullable(),
   verification: z.array(verificationLevelSchema),
-  integrity_score: scoreSchema,
+  integrity_score: integrityScoreSchema,
   rating: z.number().min(0).max(5),
   review_count: z.int().nonnegative(),
   joined_at: isoDateSchema,

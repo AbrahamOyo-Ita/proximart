@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Badge, Button, toast } from "@proximart/ui";
 import type { AdminUser } from "@proximart/shared";
+import { formatIntegrityScore } from "@proximart/shared";
 import {
   useAdminUser,
   useAdminUsers,
@@ -129,11 +130,17 @@ function UsersTable({
       header: "Integrity",
       sortable: true,
       align: "right",
-      csv: (row) => String(row.integrity_score),
+      csv: (row) => (row.integrity_score === null ? "new" : String(row.integrity_score)),
       render: (row) => (
         <span className="tabular-nums">
-          {row.integrity_score}
-          <span className="text-ink-muted">/100</span>
+          {row.integrity_score === null ? (
+            <span className="text-ink-muted">New</span>
+          ) : (
+            <>
+              {row.integrity_score}
+              <span className="text-ink-muted">/100</span>
+            </>
+          )}
         </span>
       ),
     },
@@ -286,7 +293,7 @@ function UserDetail({
             </div>
             <dl>
               <DetailRow label="Email">{user.email ?? "Not provided"}</DetailRow>
-              <DetailRow label="Integrity score">{user.integrity_score}/100</DetailRow>
+              <DetailRow label="Integrity score">{formatIntegrityScore(user.integrity_score)}</DetailRow>
               <DetailRow label="Bookings / orders">
                 {user.bookings} / {user.orders}
               </DetailRow>

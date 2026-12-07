@@ -27,7 +27,8 @@ const sizeMap = {
 } as const;
 
 export type IntegrityScoreProps = {
-  score: number;
+  /** `null` for a new provider: too little history to score yet. Never shown as zero. */
+  score: number | null;
   size?: keyof typeof sizeMap;
   /** When present, the sheet shows the full weighted breakdown. */
   breakdown?: IntegrityBreakdown | null;
@@ -47,14 +48,16 @@ export function IntegrityScore({
   className,
   compact = false,
 }: IntegrityScoreProps) {
-  const band = bandForScore(score);
+  const headingId = useId();
+  const isNew = score === null;
+  const band = bandForScore(score ?? 0);
   const dims = sizeMap[size];
   const radius = (dims.box - dims.stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0, Math.min(100, score));
-  const dash = (clamped / 100) * circumference;
-  const colour = bandColour[band] ?? bandColour.building;
-  const headingId = useId();
+  const clamped = Math.max(0, Math.min(100, score ?? 0));
+  const dash = isNew ? 0 : (clamped / 100) * circumference;
+  const colour = isNew ? "var(--color-ink-muted)" : (bandColour[band] ?? bandColour.building);
+  const bandLabel = isNew ? "New provider" : INTEGRITY_BANDS[band].label;
 
   return (
     <Sheet>
@@ -67,7 +70,11 @@ export function IntegrityScore({
             compact ? "min-h-11 min-w-11 justify-center" : "min-h-11 pr-2",
             className,
           )}
-          aria-label={`Integrity Score ${clamped} out of 100, ${INTEGRITY_BANDS[band].label}. Tap to see how it is calculated.`}
+          aria-label={
+            isNew
+              ? "New provider, no Integrity Score yet. Tap to see how the score is built."
+              : `Integrity Score ${clamped} out of 100, ${bandLabel}. Tap to see how it is calculated.`
+          }
         >
           <span
             className="relative inline-flex items-center justify-center"
@@ -106,14 +113,14 @@ export function IntegrityScore({
                 dims.text,
               )}
             >
-              {clamped}
+              {isNew ? "New" : clamped}
             </span>
           </span>
           {compact ? null : (
             <span className="flex flex-col">
               <span className="text-caption leading-tight text-ink-muted">Integrity</span>
               <span className="text-body-sm leading-tight font-medium" style={{ color: colour }}>
-                {INTEGRITY_BANDS[band].label}
+                {bandLabel}
               </span>
             </span>
           )}
@@ -122,18 +129,32 @@ export function IntegrityScore({
 
       <SheetContent
         title="Integrity Score"
-        description={`${clamped} out of 100 · ${INTEGRITY_BANDS[band].label} · ${INTEGRITY_BANDS[band].range}`}
+        description={
+          isNew
+            ? "New provider · not scored yet"
+            : `${clamped} out of 100 · ${bandLabel} · ${INTEGRITY_BANDS[band].range}`
+        }
       >
         <div className="flex flex-col gap-5 pb-4" aria-labelledby={headingId}>
-          <div className={cn("flex items-start gap-3 rounded-md p-4", bandSoft[band])}>
-            <span className="text-h2 leading-none font-bold tabular">{clamped}</span>
-            <div className="flex flex-col gap-1">
-              <span className="text-body font-semibold">{INTEGRITY_BANDS[band].label}</span>
-              <p className="text-body-sm">{breakdown?.summary ?? INTEGRITY_BANDS[band].blurb}</p>
+          {isNew ? (
+            <div className="flex flex-col gap-1 rounded-md bg-surface-muted p-4">
+              <span className="text-body font-semibold text-ink">New provider</span>
+              <p className="text-body-sm text-ink-muted">
+                Not enough completed work on Proximart to score yet. A score appears after the first
+                few jobs. Check the Verification Badge for what Proximart has already confirmed.
+              </p>
             </div>
-          </div>
+          ) : (
+            <div className={cn("flex items-start gap-3 rounded-md p-4", bandSoft[band])}>
+              <span className="text-h2 leading-none font-bold tabular">{clamped}</span>
+              <div className="flex flex-col gap-1">
+                <span className="text-body font-semibold">{bandLabel}</span>
+                <p className="text-body-sm">{breakdown?.summary ?? INTEGRITY_BANDS[band].blurb}</p>
+              </div>
+            </div>
+          )}
 
-          {breakdown ? (
+          {breakdown && !isNew ? (
             <div className="flex flex-col gap-3">
               <h3 className="text-body font-semibold text-ink">How this score is calculated</h3>
               <ul className="flex flex-col gap-3">

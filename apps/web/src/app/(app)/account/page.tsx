@@ -67,15 +67,21 @@ export default function AccountPage() {
             <h2 className="text-body font-semibold text-ink">Integrity Score</h2>
           </div>
           <span className="text-h3 font-bold text-ink tabular">
-            {profile?.integrity_score ?? 0}
+            {profile?.integrity_score == null ? "New" : profile.integrity_score}
           </span>
         </div>
-        <ProgressBar
-          value={profile?.integrity_score ?? 0}
-          max={100}
-          hideValue
-          tone={(profile?.integrity_score ?? 0) >= 70 ? "success" : "warning"}
-        />
+        {profile?.integrity_score == null ? (
+          <p className="text-body-sm text-ink-muted">
+            No score yet. It appears after your first few completed transactions.
+          </p>
+        ) : (
+          <ProgressBar
+            value={profile.integrity_score}
+            max={100}
+            hideValue
+            tone={profile.integrity_score >= 70 ? "success" : "warning"}
+          />
+        )}
         <p className="text-caption text-ink-muted">
           Built from verification, completed jobs, review quality, dispute history, response time
           and how long you have been on Proximart. Tap any score in the app to see the breakdown.

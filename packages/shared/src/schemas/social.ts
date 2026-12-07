@@ -47,7 +47,7 @@ export type Review = z.infer<typeof reviewSchema>;
 
 export const reviewDraftSchema = z.object({
   rating: z.number().min(1, "Pick a rating").max(5),
-  body: z.string().min(20, "Tell people at least 20 characters about the job").max(1200),
+  body: z.string().min(20, "Tell people at least 20 characters about the job").max(1000, "Keep it under 1,000 characters"),
 });
 export type ReviewDraft = z.infer<typeof reviewDraftSchema>;
 

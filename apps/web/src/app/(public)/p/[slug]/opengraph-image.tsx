@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { PROFESSIONAL_CATEGORY_LABELS } from "@proximart/shared";
+import { PROFESSIONAL_CATEGORY_LABELS, formatIntegrityScore } from "@proximart/shared";
 import { getProfessionalDetail } from "@/features/detail/data.server";
 
 export const size = { width: 1200, height: 630 };
@@ -64,7 +64,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                   fontSize: 26,
                 }}
               >
-                Integrity {professional.integrity_score}/100
+                Integrity {formatIntegrityScore(professional.integrity_score)}
               </div>
             </div>
           ) : null}

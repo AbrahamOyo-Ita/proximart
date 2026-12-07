@@ -283,6 +283,12 @@ completed jobs, review quality, resolution rate, responsiveness, tenure), each w
 explanation and the arithmetic that produced the score. Scores are never shown without a way to see
 why.
 
+**New provider.** The database leaves the score empty (`null`) until a provider has enough
+history. `IntegrityScore score={null}` draws an empty grey ring with "New", is labelled "New
+provider", and its sheet explains that a score appears after the first few jobs. In text, use
+`formatIntegrityScore()` from `@proximart/shared` ("74/100" or "New provider"). Never print a null
+score as 0 or fill in a stand-in number.
+
 ### Money display
 
 `PriceTag` takes integer kobo. It prints

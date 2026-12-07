@@ -227,7 +227,7 @@ export type AdminUser = {
   id_verified: boolean;
   business_verified: boolean;
   mfa_enabled: boolean;
-  integrity_score: number;
+  integrity_score: number | null;
   joined_at: string;
   last_seen_at: string;
   bookings: number;
@@ -271,7 +271,7 @@ export type VerificationCase = {
     joined_at: string;
     jobs_completed: number;
     rating: number;
-    integrity_score: number;
+    integrity_score: number | null;
     previous_rejections: number;
   };
   status: "pending" | "approved" | "rejected";

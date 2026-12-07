@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { imageSchema, isoDateSchema, koboSchema, ratingSchema, scoreSchema, slugSchema, uuidSchema } from "./common";
+import { imageSchema, isoDateSchema, koboSchema, ratingSchema, integrityScoreSchema, slugSchema, uuidSchema } from "./common";
 
 export const cartItemSchema = z.object({
   id: uuidSchema,
@@ -208,7 +208,7 @@ export const quoteComparisonSchema = z.object({
   avatar_url: z.string(),
   rating: ratingSchema,
   review_count: z.int().nonnegative(),
-  integrity_score: scoreSchema,
+  integrity_score: integrityScoreSchema,
   jobs_completed: z.int().nonnegative(),
   amount_kobo: koboSchema,
   breakdown: z.array(z.object({ label: z.string(), amount_kobo: koboSchema })),

@@ -69,6 +69,11 @@ export const INTEGRITY_BANDS: Record<
   },
 };
 
+/** "74/100", or "New provider" when there is no score yet. Never prints a made-up number. */
+export function formatIntegrityScore(score: number | null | undefined): string {
+  return score === null || score === undefined ? "New provider" : `${score}/100`;
+}
+
 export function bandForScore(score: number): IntegrityBand {
   if (score >= 85) return "excellent";
   if (score >= 70) return "strong";

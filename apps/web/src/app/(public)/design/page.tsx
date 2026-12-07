@@ -1073,7 +1073,7 @@ function SignalsSection() {
 
       <Panel
         title="IntegrityScore"
-        hint="ring colour follows the band; tap for the breakdown sheet"
+        hint="ring colour follows the band; tap for the breakdown sheet; null means a new provider, never zero"
       >
         <div className="flex flex-wrap items-center gap-6">
           {[18, 46, 71, 92].map((score) => (
@@ -1085,6 +1085,10 @@ function SignalsSection() {
           <div className="flex flex-col items-center gap-2">
             <IntegrityScore score={71} size="lg" breakdown={designFixtures.breakdown} />
             <span className="text-caption text-ink-muted">with breakdown sheet</span>
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <IntegrityScore score={null} size="lg" />
+            <span className="text-caption text-ink-muted">new provider (null)</span>
           </div>
         </div>
       </Panel>

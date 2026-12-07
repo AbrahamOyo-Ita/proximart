@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PROFESSIONAL_CATEGORY_LABELS } from "@proximart/shared";
+import { PROFESSIONAL_CATEGORY_LABELS, formatIntegrityScore } from "@proximart/shared";
 import { ProfessionalView } from "@/components/detail/professional-view";
 import { getProfessionalDetail } from "@/features/detail/data.server";
 
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const category = PROFESSIONAL_CATEGORY_LABELS[professional.category];
   const place = area?.name ?? "Calabar";
   const title = `${professional.display_name} — ${category} in ${place}`;
-  const description = `${professional.headline}. Rated ${professional.rating.toFixed(1)} from ${professional.review_count} reviews, Integrity Score ${professional.integrity_score}/100. From ₦${Math.round(professional.starting_price_kobo / 100).toLocaleString("en-NG")}.`;
+  const description = `${professional.headline}. Rated ${professional.rating.toFixed(1)} from ${professional.review_count} reviews, Integrity Score ${formatIntegrityScore(professional.integrity_score)}. From ₦${Math.round(professional.starting_price_kobo / 100).toLocaleString("en-NG")}.`;
   return {
     title: `${title} — Proximart`,
     description,
