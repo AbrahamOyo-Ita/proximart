@@ -93,18 +93,19 @@ Every colour is a token. Components reference utilities (`bg-brand`, `text-ink-m
 
 ### Focus ring
 
-The brief asks for `brand-lime` at 60% with a 2px offset. Measured, that ring is **1.52:1** on white —
-below the 3:1 that 1.4.11 requires for focus indicators. The system keeps the lime at 60% as a soft
-halo and pairs it with a 2px teal line (10.36:1 on white, 8.72:1 on beige):
+One 2px teal line with a 2px offset — nothing else:
 
 ```css
-outline: 2px solid var(--focus-ring-line); /* teal-600 */
+outline: 2px solid var(--focus-ring-line); /* teal-600, 10.36:1 on white */
 outline-offset: 2px;
-box-shadow: 0 0 0 6px var(--focus-ring-color); /* lime 60% */
 ```
 
-Same colour story, accessible in every pairing. `focus-ring` and `focus-ring-inverse` are the only
-approved utilities.
+The brief asked for `brand-lime` at 60%; measured, that ring is **1.52:1** on white, below the 3:1
+that 1.4.11 requires on its own. For a while it shipped as a 6px lime halo behind the teal line, which
+cleared contrast but read as a green glow on every focused control — especially search fields, where
+it wrapped the pill in two bright arcs. The halo is gone; the teal line does the work and the
+control stays the loudest thing on screen. `focus-ring` and `focus-ring-inverse` are the only
+approved utilities, and both are outline-only.
 
 ---
 
@@ -255,6 +256,17 @@ un-styleable. The replacements:
 
 Calendar keys: arrows move a day/week, `PageUp`/`PageDown` change month, `Enter` selects. Only the
 focused day is tabbable, so a 42-cell month is one tab stop, not forty-two.
+
+### Search, and its palette
+
+A search field is a place to type, not a box: `surface-muted`, no border, `rounded-xl`. On focus it
+lifts to white and gains one soft teal edge — no lime, no glow.
+
+The palette (`SearchCommand`) opens from the **left edge**, not the middle: the panel slides in from
+off-screen left (340ms, `cubic-bezier(.22,1,.36,1)`) and closes the same way (180ms). It is 560px wide
+on laptops, `rounded-r-[28px]`, full-screen on phones, and a 25% ink scrim with a 3px blur dims the
+page it is searching. Radix keeps focus trapped and `Esc` working; the reduced-motion net in
+`tokens.css` collapses the animation.
 
 ### Verification badges
 
