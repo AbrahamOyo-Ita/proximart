@@ -2,13 +2,13 @@ packages:
   - "apps/*"
   - "packages/*"
 
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - "@tailwindcss/oxide"
-  - unrs-resolver
-  - "@swc/core"
-
 # This repo intentionally pins current stable releases; the sandbox clock makes
 # the default "wait 24h after publish" gate noisy. Consumers should keep it on.
 minimumReleaseAge: 0
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  "@tailwindcss/oxide": true
+  unrs-resolver: true
+  "@swc/core": true
