@@ -178,7 +178,7 @@ export function OTPInput({
             className={cn(
               "h-14 w-full min-w-0 rounded-md border bg-surface text-center text-title font-semibold text-ink",
               "transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-out",
-              "focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_var(--focus-ring-color)] focus-visible:outline-none",
+              "focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_var(--focus-soft)] focus-visible:outline-none",
               "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-60",
               error ? "border-danger" : digit ? "border-brand/60" : "border-line-strong",
             )}

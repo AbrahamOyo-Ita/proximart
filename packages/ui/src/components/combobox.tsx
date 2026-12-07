@@ -143,7 +143,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
                 "flex h-12 w-full items-center justify-between gap-2 rounded-md border bg-surface px-3 text-left",
                 "transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-out",
                 "hover:border-ink-muted/60",
-                "focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_var(--focus-ring-color)] focus-visible:outline-none",
+                "focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_var(--focus-soft)] focus-visible:outline-none",
                 "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-muted",
                 invalid ? controlState.error : "border-line-strong",
                 clearable && selected ? "pr-20" : "pr-10",

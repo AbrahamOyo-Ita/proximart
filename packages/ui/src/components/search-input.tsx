@@ -68,14 +68,20 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
       </label>
       <div
         className={cn(
-          "flex w-full items-center gap-2 rounded-md border border-line-strong bg-surface px-3",
-          "transition-[border-color,box-shadow] duration-[var(--duration-fast)]",
-          "focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--focus-ring-color)]",
-          "hover:border-ink-muted/60",
+          // Borderless on purpose: a search field is a place to type, not a box.
+          // On focus it lifts to white and gains one soft teal edge — no lime.
+          "group flex w-full items-center gap-2.5 rounded-xl bg-surface-muted px-3.5",
+          "transition-[background-color,box-shadow] duration-[var(--duration-fast)]",
+          "focus-within:bg-surface focus-within:shadow-[0_0_0_1.5px_var(--color-brand),0_0_0_5px_var(--focus-soft)]",
+          "hover:bg-surface-muted/75",
           size === "md" ? "h-12" : "h-11",
         )}
       >
-        <Search aria-hidden="true" className="size-5 shrink-0 text-ink-muted" strokeWidth={1.75} />
+        <Search
+          aria-hidden="true"
+          className="size-[18px] shrink-0 text-ink-muted transition-colors group-focus-within:text-brand"
+          strokeWidth={1.9}
+        />
         <input
           ref={ref}
           id={inputId}
@@ -98,7 +104,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
               onSearch?.("");
             }}
             aria-label="Clear search"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:focus-ring focus-visible:outline-none"
           >
             <X aria-hidden="true" className="size-4" strokeWidth={1.75} />
           </button>

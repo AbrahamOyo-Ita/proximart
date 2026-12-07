@@ -193,16 +193,16 @@
   --border: #e3e7e2;
 
   /* Focus ring.
-     The brand spec asks for brand-lime at 60% with a 2px offset. Measured, that
-     ring is 1.52:1 on white — below WCAG 1.4.11's 3:1 for focus indicators. So
-     the lime at 60% is kept as the soft halo and paired with a 2px teal line,
-     which measures 10.36:1 on white and 8.72:1 on beige. Same colour story,
-     accessible in every pairing. See docs/design-system.md. */
-  --focus-ring-color: color-mix(in oklab, var(--brand-lime) 60%, transparent);
+     One 2px teal line (10.36:1 on white, 8.72:1 on beige) with a 2px offset.
+     The earlier lime halo was brand-lime at 60%: 1.52:1 on white, which failed
+     1.4.11 on its own, and at 6px it read as a green glow on every focused
+     field. The line alone clears 3:1 comfortably and lets the control stay the
+     loudest thing on screen. See docs/design-system.md. */
   --focus-ring-line: var(--color-teal-600);
   --focus-ring-offset: 2px;
   --focus-ring-width: 2px;
-  --focus-halo: 0 0 0 6px var(--focus-ring-color);
+  /* A whisper of brand behind inputs; never a visible ring on its own. */
+  --focus-soft: color-mix(in oklab, var(--color-brand) 14%, transparent);
 
   --duration-fast: 150ms;
   --duration-base: 240ms;
@@ -262,7 +262,6 @@
   :focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-line);
     outline-offset: var(--focus-ring-offset);
-    box-shadow: var(--focus-halo);
     border-radius: inherit;
   }
 
@@ -286,14 +285,12 @@
 @utility focus-ring {
   outline: var(--focus-ring-width) solid var(--focus-ring-line);
   outline-offset: var(--focus-ring-offset);
-  box-shadow: var(--focus-halo);
 }
 
 /* For focus rings that sit on a teal or dark surface. */
 @utility focus-ring-inverse {
   outline: var(--focus-ring-width) solid var(--color-surface);
   outline-offset: var(--focus-ring-offset);
-  box-shadow: 0 0 0 6px var(--focus-ring-color);
 }
 
 @utility text-balance {
