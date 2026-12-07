@@ -29,6 +29,7 @@ import type {
   VisitorReview,
   WorkspaceRole,
 } from "@proximart/shared";
+import { platePhoto } from "./media";
 import { DEMO_NOW, daysFrom } from "./random";
 
 /**
@@ -47,7 +48,7 @@ const at = (offset: number, hour: number, minute = 0) => {
 /** YYYY-MM-DD, the only date shape a calendar binds to. */
 export const d = (offset: number) => daysFrom(DEMO_NOW, offset).slice(0, 10);
 
-export const COVER = (n: number) => `/images/covers/plate-${String(n).padStart(2, "0")}.svg`;
+export const COVER = (n: number) => platePhoto(n);
 
 /* -------------------------------------------------------------------- plans */
 

@@ -75,7 +75,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
           className={cn(
             "flex h-12 w-full items-stretch overflow-hidden rounded-md border bg-surface",
             "transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-out",
-            "focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--focus-ring-color)]",
+            "focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--focus-soft)]",
             "has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-surface-muted",
             invalid ? controlState.error : "border-line-strong hover:border-ink-muted/60",
             className,

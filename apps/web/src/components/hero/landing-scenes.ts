@@ -63,7 +63,7 @@ export const SCENES: Scene[] = [
     icon: Wrench,
     before: "Book trusted hands",
     after: "right around the corner.",
-    art: "/images/people/m-01.svg",
+    art: "/images/photos/people/m-01.jpg",
     artAlt: "",
     description:
       "Verified electricians, plumbers, tailors and more in Calabar and Uyo. Compare quotes, pay safely, and release the money only when the job is done.",
@@ -101,7 +101,7 @@ export const SCENES: Scene[] = [
     icon: Recycle,
     before: "Sell what you don’t need,",
     after: "buy what you do.",
-    art: "/images/art/shop-electronics.svg",
+    art: "/images/photos/shop-electronics.jpg",
     artAlt: "",
     description:
       "Phones, laptops, furniture and more from people near you. Every listing shows its condition and known faults — no surprises at handover.",
@@ -136,7 +136,7 @@ export const SCENES: Scene[] = [
     icon: Camera,
     before: "Rent the gear,",
     after: "skip the price tag.",
-    art: "/images/art/rental-camera.svg",
+    art: "/images/photos/rental-camera.jpg",
     artAlt: "",
     description:
       "Cameras, lights, sound systems and generators by the day. Deposits and handovers are handled in the app, so nobody argues at the door.",
@@ -171,7 +171,7 @@ export const SCENES: Scene[] = [
     icon: Building2,
     before: "Find a space",
     after: "that is free this weekend.",
-    art: "/images/art/space-event_hall.svg",
+    art: "/images/photos/space-event_hall.jpg",
     artAlt: "",
     description:
       "Short lets, event halls, photo studios and co-working desks with live availability. See the calendar before you call anyone.",
@@ -202,7 +202,7 @@ export const SCENES: Scene[] = [
     icon: Store,
     before: "Shop the vendors",
     after: "your city already loves.",
-    art: "/images/art/shop-perfumes.svg",
+    art: "/images/photos/shop-perfumes.jpg",
     artAlt: "",
     description:
       "Perfumes, fashion, shoes and electronics from verified local stores. Delivery to your door or pickup on your way home.",
@@ -241,7 +241,7 @@ export const SCENES: Scene[] = [
     icon: Zap,
     before: "Data, airtime and light,",
     after: "sorted in seconds.",
-    art: "/images/art/work-electric.svg",
+    art: "/images/photos/work-electric.jpg",
     artAlt: "",
     description:
       "Top up any network and pay electricity and TV bills in naira. A receipt for every purchase, and points on every one.",

@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
-  <title>Proximart cover plate 02</title>
-  <rect width="800" height="600" fill="#FBE9D1"/>
-  <path d="M200 520V300a200 200 0 0 1 400 0v220Z" fill="#0E4937"/>
-  <path d="M280 520V320a120 120 0 0 1 240 0v200Z" fill="#FBE9D1"/>
-  <circle cx="400" cy="330" r="46" fill="#72BF00"/>
-  <rect x="120" y="520" width="560" height="16" rx="8" fill="#0E4937" opacity="0.3"/>
-</svg>

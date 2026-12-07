@@ -102,14 +102,16 @@ export function SearchCommand({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent
         hideClose
+        overlayClassName="bg-ink/25 backdrop-blur-[3px]"
         className={cn(
-          "top-0 left-0 flex h-dvh max-h-none w-full translate-x-0 translate-y-0 flex-col rounded-none border-0 p-0",
-          "sm:top-[10%] sm:left-1/2 sm:h-auto sm:max-h-[min(72vh,640px)] sm:w-[min(640px,calc(100vw-32px))] sm:-translate-x-1/2 sm:translate-y-0 sm:rounded-lg sm:border",
+          // A panel from the left edge, full height, not a box in the middle.
+          "pm-palette top-0 left-0 flex h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col rounded-none border-0 p-0",
+          "sm:w-[min(560px,92vw)] sm:max-w-none sm:border-r sm:border-line sm:rounded-r-[28px] sm:shadow-[0_0_90px_-24px_rgb(16_26_20/0.45)]",
         )}
       >
         <DialogTitle className="sr-only">Search Proximart</DialogTitle>
 
-        <div className="flex items-center gap-2 border-b border-line px-4 py-3">
+        <div className="flex items-center gap-2 px-4 pt-4 pb-3 sm:px-5">
           <div className="flex-1">
             <SearchInput
               autoFocus
@@ -124,7 +126,7 @@ export function SearchCommand({
           <button
             type="button"
             onClick={close}
-            className="flex h-11 items-center rounded-sm px-3 text-body-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:focus-ring focus-visible:outline-none"
+            className="flex h-11 shrink-0 items-center rounded-lg px-2.5 text-body-sm font-medium text-ink-muted transition-colors hover:text-ink focus-visible:focus-ring focus-visible:outline-none"
           >
             Cancel
           </button>
@@ -133,16 +135,16 @@ export function SearchCommand({
         <div
           ref={listRef}
           onKeyDown={onListKeyDown}
-          className="flex-1 overflow-y-auto overscroll-contain px-2 py-2"
+          className="flex-1 overflow-y-auto overscroll-contain px-2.5 py-2 sm:px-3"
         >
           <button
             type="button"
             data-search-row
             disabled
             aria-disabled="true"
-            className="flex w-full items-center gap-3 rounded-md px-3 py-3 text-left opacity-100"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime-200 text-ink">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-muted text-brand">
               <Sparkles aria-hidden="true" className="size-4" strokeWidth={1.75} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
@@ -184,7 +186,7 @@ export function SearchCommand({
                       type="button"
                       data-search-row
                       onClick={() => go(searchHref(item), item)}
-                      className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none"
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none"
                     >
                       <Clock aria-hidden="true" className="size-4 text-ink-muted" strokeWidth={1.75} />
                       <span className="truncate text-body-sm text-ink">{item}</span>
@@ -269,7 +271,7 @@ export function SearchCommand({
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2 text-caption text-ink-muted">
+        <div className="flex items-center justify-between gap-2 border-t border-line/70 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-caption text-ink-muted sm:px-5">
           <span className="inline-flex items-center gap-1.5">
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd> to move
@@ -290,7 +292,7 @@ function SuggestionRow({ item, onSelect }: { item: Suggestion; onSelect: () => v
       type="button"
       data-search-row
       onClick={onSelect}
-      className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none"
+      className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none"
     >
       <span className="size-9 shrink-0 overflow-hidden rounded-md border border-line bg-surface-muted">
         {item.imageUrl ? (

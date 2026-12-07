@@ -98,7 +98,13 @@ export function HeroSearch({
         if (!typing) setTyping(true);
         else submit();
       }}
-      className="relative mx-auto flex h-[68px] w-full max-w-[680px] items-center gap-1 rounded-full bg-surface p-2 shadow-lg ring-1 ring-line"
+      className={cn(
+        "relative mx-auto flex h-[68px] w-full max-w-[680px] items-center gap-1 rounded-full bg-surface p-2",
+        "shadow-[0_18px_50px_-28px_rgb(16_26_20/0.45)] ring-1 ring-line",
+        // Focus belongs to the whole pill, not to the naked input inside it.
+        "transition-[box-shadow] duration-[var(--duration-fast)] focus-within:ring-2 focus-within:ring-brand",
+        "focus-within:shadow-[0_18px_50px_-24px_rgb(16_26_20/0.4)]",
+      )}
     >
       <div className="relative flex h-full min-w-0 flex-1 items-center">
         {/* Fields */}
@@ -133,7 +139,7 @@ export function HeroSearch({
               animate={{ clipPath: "inset(0 0 0 0% round 999px)" }}
               exit={reduceMotion ? undefined : { clipPath: "inset(0 0 0 100% round 999px)" }}
               transition={{ duration: reduceMotion ? 0 : 0.38, ease: EASE_OUT }}
-              className="absolute inset-0 flex items-center gap-2 rounded-full bg-surface-muted pr-1 pl-4"
+              className="absolute inset-0 flex items-center gap-2 rounded-full bg-surface-muted/80 pr-1 pl-4"
             >
               <Search aria-hidden="true" className="size-5 shrink-0 text-ink-muted" strokeWidth={1.75} />
               <label htmlFor="hero-search-input" className="sr-only">
@@ -154,7 +160,7 @@ export function HeroSearch({
                 placeholder={scene.placeholder}
                 autoComplete="off"
                 enterKeyHint="search"
-                className="h-full min-w-0 flex-1 bg-transparent text-body text-ink placeholder:text-ink-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="h-full min-w-0 flex-1 bg-transparent text-body text-ink placeholder:text-ink-muted focus:outline-none focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
               <button
                 type="button"

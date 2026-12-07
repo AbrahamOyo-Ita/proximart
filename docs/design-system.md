@@ -93,18 +93,19 @@ Every colour is a token. Components reference utilities (`bg-brand`, `text-ink-m
 
 ### Focus ring
 
-The brief asks for `brand-lime` at 60% with a 2px offset. Measured, that ring is **1.52:1** on white —
-below the 3:1 that 1.4.11 requires for focus indicators. The system keeps the lime at 60% as a soft
-halo and pairs it with a 2px teal line (10.36:1 on white, 8.72:1 on beige):
+One 2px teal line with a 2px offset — nothing else:
 
 ```css
-outline: 2px solid var(--focus-ring-line); /* teal-600 */
+outline: 2px solid var(--focus-ring-line); /* teal-600, 10.36:1 on white */
 outline-offset: 2px;
-box-shadow: 0 0 0 6px var(--focus-ring-color); /* lime 60% */
 ```
 
-Same colour story, accessible in every pairing. `focus-ring` and `focus-ring-inverse` are the only
-approved utilities.
+The brief asked for `brand-lime` at 60%; measured, that ring is **1.52:1** on white, below the 3:1
+that 1.4.11 requires on its own. For a while it shipped as a 6px lime halo behind the teal line, which
+cleared contrast but read as a green glow on every focused control — especially search fields, where
+it wrapped the pill in two bright arcs. The halo is gone; the teal line does the work and the
+control stays the loudest thing on screen. `focus-ring` and `focus-ring-inverse` are the only
+approved utilities, and both are outline-only.
 
 ---
 
@@ -221,10 +222,21 @@ of three.
 
 ### Imagery
 
-All pictures are local SVG illustrations (`public/images`): `art/` category spot drawings, `people/`
-flat portraits, `maps/` grayscale street maps of Calabar and Uyo (illustrative, labelled "not to
-scale"). `data/mock/media.ts` is the only place that picks a picture, so real photography is a change to
-that one file.
+Every photographic slot is a local JPEG in `public/images/photos/` — 1,200 px max, quality 82, served
+through a plain `<img>` with `object-cover` and a "No photo yet" fallback if a file is missing.
+`data/mock/media.ts` still owns the choice: one function per family (`shopArt`, `storeArt`,
+`rentalArt`, `spaceArt`, `placeArt`, `workArt`, `platePhoto`) plus a portrait picker, so moving to
+licensed photography is a change to one file — or to none, if filenames match.
+
+**These are AI-generated demo photographs, not licensed stock.** They exist so screens can be judged
+with faces and objects in them, and by definition they are not pictures of real Proximart users,
+shops or venues. A production build must replace them with licensed photography of Nigerian people
+and places, and must never present a synthetic face as a real professional. Sixteen `plate-*`
+evidence slots share five job photographs, and `supermarket` borrows the grocery-aisle picture.
+
+`maps/` stays illustrative — grayscale street maps of Calabar and Uyo, labelled "not to scale" — and
+`packages/ui` keeps its line illustrations for empty states and trust copy, which are diagrams, not
+photography.
 
 ### Pickers are ours, never the browser's
 
@@ -244,6 +256,17 @@ un-styleable. The replacements:
 
 Calendar keys: arrows move a day/week, `PageUp`/`PageDown` change month, `Enter` selects. Only the
 focused day is tabbable, so a 42-cell month is one tab stop, not forty-two.
+
+### Search, and its palette
+
+A search field is a place to type, not a box: `surface-muted`, no border, `rounded-xl`. On focus it
+lifts to white and gains one soft teal edge — no lime, no glow.
+
+The palette (`SearchCommand`) opens from the **left edge**, not the middle: the panel slides in from
+off-screen left (340ms, `cubic-bezier(.22,1,.36,1)`) and closes the same way (180ms). It is 560px wide
+on laptops, `rounded-r-[28px]`, full-screen on phones, and a 25% ink scrim with a 3px blur dims the
+page it is searching. Radix keeps focus trapped and `Esc` working; the reduced-motion net in
+`tokens.css` collapses the animation.
 
 ### Verification badges
 

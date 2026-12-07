@@ -268,6 +268,7 @@ for anything that did not actually happen.
 - Messaging delivery, SMS and push (messages persist locally; nothing is sent)
 - Verification documents (masked numbers; no upload, no signed URL)
 - The map (real MapLibre rendering over OpenFreeMap tiles; distance filtering is still city-wide)
+- Photography: AI-generated demo photos, documented in [docs/design-system.md](docs/design-system.md#imagery); the production build needs licensed photography of real people and places
 
 **Not built**
 

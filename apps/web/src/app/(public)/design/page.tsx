@@ -633,7 +633,7 @@ function FoundationsSection() {
         </Panel>
       </div>
 
-      <Panel title="Focus" hint="lime 60% halo + 2px teal line, 2px offset">
+      <Panel title="Focus" hint="2px teal outline, 2px offset — no halo">
         <div className="flex flex-wrap gap-3">
           <Button>Tab to me</Button>
           <Button variant="outline">Or me</Button>

@@ -14,8 +14,10 @@ export const DialogContent = forwardRef<
   ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
     size?: "sm" | "md" | "lg";
     hideClose?: boolean;
+    /** The scrim behind the content. Pass a lighter or blurrier one per surface. */
+    overlayClassName?: string;
   }
->(function DialogContent({ className, children, size = "md", hideClose, ...props }, ref) {
+>(function DialogContent({ className, children, size = "md", hideClose, overlayClassName, ...props }, ref) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
@@ -23,6 +25,7 @@ export const DialogContent = forwardRef<
           "fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px]",
           "data-[state=open]:animate-in data-[state=open]:fade-in-0",
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+          overlayClassName,
         )}
       />
       <DialogPrimitive.Content

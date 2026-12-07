@@ -102,7 +102,7 @@ export const controlBase = [
   "w-full rounded-md border bg-surface text-ink",
   "placeholder:text-ink-muted/80",
   "transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] ease-out",
-  "focus-visible:outline-none focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_var(--focus-ring-color)]",
+  "focus-visible:outline-none focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_var(--focus-soft)]",
   "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-muted",
   "read-only:bg-surface-muted/60",
 ].join(" ");

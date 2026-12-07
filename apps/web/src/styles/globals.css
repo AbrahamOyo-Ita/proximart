@@ -184,3 +184,76 @@
     content: "";
   }
 }
+
+
+/* -------------------------------------------------------------------------- */
+/* Search palette                                                             */
+/* -------------------------------------------------------------------------- */
+
+/*
+   Search opens as a panel from the left edge, not a box in the middle: it
+   covers the page it is searching, and on a laptop the results stay where the
+   eye already is. The dialog content is the panel itself (560px on laptops,
+   full width on phones) and carries the slide; the scrim behind it only fades.
+*/
+@keyframes pm-palette-in {
+  from {
+    opacity: 0.6;
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pm-palette-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0.6;
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.pm-palette[data-state="open"] {
+  animation: pm-palette-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pm-palette[data-state="closed"] {
+  animation: pm-palette-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (max-width: 639px) {
+  .pm-palette[data-state="open"] {
+    animation-name: pm-palette-in-mobile;
+  }
+
+  .pm-palette[data-state="closed"] {
+    animation-name: pm-palette-out-mobile;
+  }
+}
+
+@keyframes pm-palette-out-mobile {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+@keyframes pm-palette-in-mobile {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}

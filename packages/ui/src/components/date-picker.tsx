@@ -80,7 +80,7 @@ export function DatePicker({
               disabled={disabled}
               className={cn(
                 "flex w-full items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-left text-ink",
-                "hover:border-ink-muted/60 focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_var(--focus-ring-color)] focus-visible:outline-none",
+                "hover:border-ink-muted/60 focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_var(--focus-soft)] focus-visible:outline-none",
                 "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-muted",
                 size === "md" ? "h-12 text-body" : "h-11 text-body-sm",
                 invalid && "border-danger",
