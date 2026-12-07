@@ -93,14 +93,15 @@ export function HomeBrowse({ tab, filters }: { tab: HomeTabId; filters: HomeFilt
     <HomeTabProvider value={{ tab, filters, navigate, resetFilters }}>
       <div
         ref={tabsRef}
-        className="sticky top-[var(--header-height)] z-30 scroll-mt-[calc(var(--header-height)+8px)] border-b border-line bg-canvas/95 backdrop-blur supports-[backdrop-filter]:bg-canvas/85"
+        id="services"
+        className="sticky top-[var(--header-height)] z-30 scroll-mt-[calc(var(--header-height)+8px)] border-y border-line bg-canvas/90 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/75"
       >
         <div className="pm-container">
           <div
             role="tablist"
             aria-label="Marketplace sections"
             onKeyDown={onTabKeyDown}
-            className="no-scrollbar flex items-center gap-1 overflow-x-auto py-2 [mask-image:linear-gradient(to_right,transparent_0,black_16px,black_calc(100%-16px),transparent_100%)] sm:[mask-image:none]"
+            className="no-scrollbar flex items-center gap-5 overflow-x-auto sm:gap-7 [mask-image:linear-gradient(to_right,transparent_0,black_16px,black_calc(100%-16px),transparent_100%)] sm:[mask-image:none]"
           >
             {HOME_TABS.map((entry, index) => {
               const isActive = entry.id === tab;
@@ -118,15 +119,15 @@ export function HomeBrowse({ tab, filters }: { tab: HomeTabId; filters: HomeFilt
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => navigate({ tab: entry.id })}
                   className={cn(
-                    "relative inline-flex h-9 shrink-0 snap-start items-center rounded-full px-3.5 text-body-sm font-medium transition-colors duration-[var(--duration-fast)] focus-visible:focus-ring focus-visible:outline-none",
-                    isActive ? "text-white" : "text-ink-muted hover:bg-surface-muted hover:text-ink",
+                    "relative inline-flex h-13 shrink-0 snap-start items-center text-body-sm font-medium transition-colors duration-[var(--duration-fast)] focus-visible:focus-ring focus-visible:outline-none",
+                    isActive ? "text-ink" : "text-ink-muted hover:text-ink",
                   )}
                 >
                   {isActive ? (
                     <motion.span
                       layoutId="home-tab-pill"
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-brand"
+                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-ink"
                       transition={{ duration: reduceMotion ? 0 : 0.24, ease: EASE_OUT }}
                     />
                   ) : null}

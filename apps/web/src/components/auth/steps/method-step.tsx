@@ -3,7 +3,7 @@
 import { Button, Divider, cn } from "@proximart/ui";
 import { ChevronRight, Lock, Mail, MessageSquare, Smartphone } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { asAuthError, startGoogleSignUp, signInWithGoogle, signInWithPasskey } from "@/features/auth/queries";
 import { useAuthFlowStore } from "@/stores/auth-flow-store";
 import { useAuthFlow } from "../auth-context";
@@ -49,8 +49,13 @@ export function MethodStep({ mode }: { mode: "sign-up" | "sign-in" }) {
     }
   };
 
-  const passkeySupported =
-    typeof window !== "undefined" && typeof window.PublicKeyCredential !== "undefined";
+  // The server cannot know, so it says "no" and the client answers after
+  // hydration — the HTML and the first client render always agree.
+  const passkeySupported = useSyncExternalStore(
+    subscribeNever,
+    () => typeof window.PublicKeyCredential !== "undefined",
+    () => false,
+  );
 
   return (
     <StepFrame
@@ -85,14 +90,14 @@ export function MethodStep({ mode }: { mode: "sign-up" | "sign-in" }) {
             onClick={() => go({ signUp: "phone", signIn: "phone", method: "phone" })}
             className={choiceClass}
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-brand">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-line bg-canvas text-ink transition-colors duration-[var(--duration-fast)] group-hover:border-line-strong group-hover:text-brand">
               <Smartphone aria-hidden="true" className="size-5" strokeWidth={1.75} />
             </span>
             <span className="flex min-w-0 flex-col text-left">
               <span className="text-body font-medium text-ink">Continue with phone</span>
               <span className="text-caption text-ink-muted">A 6-digit code by SMS. No password.</span>
             </span>
-            <ChevronRight aria-hidden="true" className="ml-auto size-5 shrink-0 text-ink-muted" />
+            <ChevronRight aria-hidden="true" className="ml-auto size-5 shrink-0 text-ink-muted transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5 motion-reduce:transform-none" strokeWidth={1.75} />
           </button>
         </li>
         <li>
@@ -101,7 +106,7 @@ export function MethodStep({ mode }: { mode: "sign-up" | "sign-in" }) {
             onClick={() => go({ signUp: "email", signIn: "email", method: "email" })}
             className={choiceClass}
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-brand">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-line bg-canvas text-ink transition-colors duration-[var(--duration-fast)] group-hover:border-line-strong group-hover:text-brand">
               <Mail aria-hidden="true" className="size-5" strokeWidth={1.75} />
             </span>
             <span className="flex min-w-0 flex-col text-left">
@@ -110,7 +115,7 @@ export function MethodStep({ mode }: { mode: "sign-up" | "sign-in" }) {
                 {mode === "sign-up" ? "A password and a code to confirm." : "Your email and password."}
               </span>
             </span>
-            <ChevronRight aria-hidden="true" className="ml-auto size-5 shrink-0 text-ink-muted" />
+            <ChevronRight aria-hidden="true" className="ml-auto size-5 shrink-0 text-ink-muted transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5 motion-reduce:transform-none" strokeWidth={1.75} />
           </button>
         </li>
       </ul>
@@ -168,7 +173,7 @@ export function MethodStep({ mode }: { mode: "sign-up" | "sign-in" }) {
         . We text you only about your account and your jobs.
       </p>
 
-      <p className="flex items-start gap-2 rounded-md bg-surface-muted px-3 py-2 text-caption text-ink-muted">
+      <p className="flex items-start gap-2 rounded-lg border border-dashed border-line-strong/40 px-3 py-2.5 text-caption text-ink-muted">
         <MessageSquare aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} />
         <span>
           Demo build: the code is <strong className="font-semibold text-ink">123456</strong>. No SMS
@@ -179,8 +184,11 @@ export function MethodStep({ mode }: { mode: "sign-up" | "sign-in" }) {
   );
 }
 
+/** Passkey support never changes during a visit, so there is nothing to subscribe to. */
+const subscribeNever = () => () => {};
+
 const choiceClass =
-  "flex min-h-16 w-full items-center gap-3 rounded-md border border-line bg-surface px-3 py-2.5 text-left transition-colors duration-[var(--duration-fast)] hover:border-line-strong hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none";
+  "group flex min-h-[4.25rem] w-full items-center gap-3.5 rounded-lg border border-line-strong/40 bg-surface px-3.5 py-3 text-left transition-[border-color,box-shadow] duration-[var(--duration-base)] hover:border-line-strong hover:shadow-sm focus-visible:focus-ring focus-visible:outline-none";
 
 const linkClass =
   "rounded-sm font-medium text-brand underline underline-offset-2 hover:text-teal-500 focus-visible:focus-ring focus-visible:outline-none";

@@ -80,7 +80,7 @@ export function DevRoleSwitcher() {
               </li>
             ))}
           </ul>
-          <p className="border-t border-line px-2 pt-2 pb-1 text-[11px] text-ink-muted">
+          <p className="border-t border-line px-2 pt-2 pb-1 text-caption text-ink-muted">
             Development only. Simulated session, no backend calls.
           </p>
         </PopoverContent>

@@ -110,23 +110,40 @@ approved utilities.
 
 ## 3. Typography
 
-Inter for everything; **Bricolage Grotesque 700 only for `text-display`** (the hero headline). Both are
-self-hosted via `next/font/local` from `apps/web/src/fonts/`.
+Inter for everything, self-hosted via `next/font/local` from `apps/web/src/fonts/`. Display sizes are
+the same family set semibold and tight — the editorial register the public site is built on.
+Bricolage Grotesque is no longer loaded (the file stays in `fonts/` with its licence).
 
-| Token          | Size                 | Line height | Tracking | Use                     |
-| -------------- | -------------------- | ----------- | -------- | ----------------------- |
-| `text-display` | `clamp(36px → 56px)` | 1.05        | −0.02em  | Hero only               |
-| `text-h1`      | `clamp(28 → 40px)`   | 1.1         | −0.02em  | Page title              |
-| `text-h2`      | `clamp(24 → 32px)`   | 1.19        | −0.01em  | Section title           |
-| `text-h3`      | 24px                 | 1.25        | −0.01em  | Card group title        |
-| `text-title`   | 20px                 | 1.4         | −0.005em | Card title, sheet title |
-| `text-body-lg` | 18px                 | 1.56        | 0        | Lead paragraph          |
-| `text-body`    | 16px                 | 1.5         | 0        | Default                 |
-| `text-body-sm` | 14px                 | 1.43        | 0        | Secondary               |
-| `text-caption` | 12px                 | 1.33        | 0        | Metadata, labels        |
+| Token          | Size                 | Line height | Tracking | Use                              |
+| -------------- | -------------------- | ----------- | -------- | -------------------------------- |
+| `text-hero`    | `clamp(40px → 88px)` | 1.0         | −0.045em | Home hero headline only          |
+| `text-display` | `clamp(36px → 56px)` | 1.04        | −0.04em  | Footer line, auth panel, finish  |
+| `text-h1`      | `clamp(28 → 40px)`   | 1.08        | −0.035em | Page title, auth step on a page  |
+| `text-h2`      | `clamp(24 → 32px)`   | 1.15        | −0.03em  | Section title                    |
+| `text-h3`      | 24px                 | 1.25        | −0.022em | Card group title                 |
+| `text-title`   | 20px                 | 1.4         | −0.015em | Card title, sheet title          |
+| `text-body-lg` | 18px                 | 1.56        | 0        | Lead paragraph                   |
+| `text-body`    | 16px                 | 1.5         | 0        | Default                          |
+| `text-body-sm` | 14px                 | 1.43        | 0        | Secondary                        |
+| `text-caption` | 12px                 | 1.33        | 0        | Metadata, labels                 |
+
+`cn()` (both copies) registers this scale with tailwind-merge. Without that, `text-caption` reads as
+a colour and is silently dropped whenever a `text-ink` follows it — the bug that once made every pill
+body-sized and every small primary button dark-on-teal.
 
 Rules: never below 12px. Body copy is 16px on phones (iOS zoom). Prices and any number that changes
-use `.tabular`. Display/h1 tracking is `-0.02em`; do not tighten body text.
+use `.tabular`. Headings are weight 600 and tracked tight; do not tighten body text.
+
+### Editorial furniture (public site)
+
+- `.pm-eyebrow` — 12px, uppercase, `0.14em` tracking, usually with a 6px lime dot. Sits above a heading.
+- `.pm-grid-lines` / `.pm-grid-lines-inverse` — a faded 64px hairline grid behind the hero and on teal
+  panels. Decorative only, always `aria-hidden`.
+- `.pm-section` — one vertical rhythm for public sections (48px → 80px).
+- Numbered indexes (`01`, `02`…) in `tabular` muted ink, divided by 1px `line` hairlines, replace icon
+  bubbles and illustrations on the marketing surfaces.
+- One deep-teal (`bg-brand`) band per page at most; text on it is white (10.36:1) or white at 72% (6.4:1).
+- Buttons and primary links are pill-shaped (`rounded-full`); inputs and cards keep their radii.
 
 ---
 
@@ -135,9 +152,12 @@ use `.tabular`. Display/h1 tracking is `-0.02em`; do not tighten body text.
 - **Spacing** is the 4px grid: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96.
 - **Radius**: `sm` 8 · `md` 12 · `lg` 16 · `xl` 24 · `2xl` 32 · `full`. Cards are `lg`; buttons `md`
   (sm size uses `sm`); inputs `md`; sheets `xl` on the leading corners.
-- **Shadows — exactly two**, plus none:
+- **Shadows — exactly three**, plus none:
   - `--shadow-sm`: `0 1px 2px rgb(16 26 20 / .04), 0 1px 3px rgb(16 26 20 / .06)`
   - `--shadow-md`: `0 4px 8px -2px rgb(16 26 20 / .06), 0 12px 24px -6px rgb(16 26 20 / .1)`
+  - `--shadow-lg`: `0 24px 48px -16px rgb(16 26 20 / .24), 0 2px 6px rgb(16 26 20 / .06)` — only for
+    things that float over content: the hero search pill, the map card, a hovered listing card, the
+    sticky booking card.
   - No glassmorphism. No gradients except the single radial `--hero-glow` behind the hero image.
 
 ---
@@ -176,6 +196,35 @@ selected — are rendered on `/design`; a component without them is not done.
 | Listings  | ProfessionalCard, ProductCard, RentalCard, SpaceCard, PlaceCard, StoreCard + matching skeletons, InfiniteList (TanStack Virtual), Carousel       |
 | Feedback  | EmptyState, ErrorState, OfflineBanner, Toast (Sonner), Tooltip                                                                                   |
 | Overlays  | Dialog, Sheet (bottom on phone, side on desktop, swipe to dismiss), Drawer, Popover, DropdownMenu                                                |
+
+### Listing cards
+
+One shell for every listing: `rounded-2xl` white card, `p-2` inset, 1px `ring-line`, the picture inset
+at `rounded-xl`. Status goes on the picture as caption-sized white pills (badge top-left, save top-right,
+availability bottom-left) so it never sits on the name. Under the picture: name, one muted line,
+hairline-divided facts, then a footer — price on the left, one pill action on the right ("View profile",
+"Add to cart", "Make an offer"). Grids are 1 / 2 / 3 columns (`LISTING_GRID`); sections show multiples
+of three.
+
+### Landing hero (`components/hero`)
+
+- **Scenes** (`landing-scenes.ts`) — six: professionals, used, rentals, spaces, stores, Pay. Each has a
+  headline, inline picture pill, description, two search fields that map to real filters, and a
+  destination. They rotate every 7s and stop on hover, focus, typing, a hidden tab, a pin click, the
+  pause button and reduced motion. All scenes share one grid cell, so rotation never moves anything.
+- **Search pill** (`hero-search.tsx`) — Location + two scene fields; the third hides below 640px. The
+  black button slides a full-width input over the fields (clip-path from the right); typed text goes
+  to `/search`, an empty field to the filtered listing.
+- **Map** (`hero-map.tsx`) — ten pins from the live feature hooks for the current scene and city, on
+  an illustrative street map. The card opens above or below its pin inside a stage that starts under
+  the search bar, so it can never cover the headline. Pins 7–10 hide below 640px.
+
+### Imagery
+
+All pictures are local SVG illustrations (`public/images`): `art/` category spot drawings, `people/`
+flat portraits, `maps/` grayscale street maps of Calabar and Uyo (illustrative, labelled "not to
+scale"). `data/mock/media.ts` is the only place that picks a picture, so real photography is a change to
+that one file.
 
 ### Pickers are ours, never the browser's
 

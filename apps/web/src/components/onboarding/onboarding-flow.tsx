@@ -117,7 +117,7 @@ function Resume({
         <p className="text-caption font-medium tracking-wide text-ink-muted uppercase">
           {ONBOARDING_ROLE_LABELS[role]} setup · unfinished
         </p>
-        <h1 className="text-h2 font-semibold text-pretty text-ink">Pick up where you stopped?</h1>
+        <h1 className="text-h1 text-pretty text-ink">Pick up where you stopped?</h1>
         <p className="text-body-sm text-pretty text-ink-muted">
           You were on step {draft.step + 1} of {total}, {relative}. Your answers are saved.
         </p>
@@ -260,14 +260,14 @@ function Steps({
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface/95 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-line bg-canvas/85 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70">
         <div className="mx-auto flex w-full max-w-[720px] items-center justify-between gap-3 px-4 py-3">
           <button
             type="button"
             onClick={() => (stepIndex === 0 ? void saveAndExit() : goTo(stepIndex - 1))}
-            className="inline-flex min-h-11 items-center gap-1 rounded-sm pr-2 text-body-sm font-medium text-ink-muted hover:text-ink focus-visible:focus-ring focus-visible:outline-none"
+            className="inline-flex min-h-11 items-center gap-1 rounded-full pr-3 pl-1 text-body-sm font-medium text-ink-muted transition-colors duration-[var(--duration-fast)] hover:text-ink focus-visible:focus-ring focus-visible:outline-none"
           >
-            <ChevronLeft aria-hidden="true" className="size-4" />
+            <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
             {stepIndex === 0 ? "Back to Proximart" : "Back"}
           </button>
 
@@ -294,17 +294,21 @@ function Steps({
         />
       </header>
 
-      <main className="mx-auto flex w-full max-w-[720px] flex-1 flex-col gap-6 px-4 pt-8 pb-32">
-        <div className="flex flex-col gap-2">
+      <main className="mx-auto flex w-full max-w-[720px] flex-1 flex-col gap-8 px-5 pt-10 pb-32 sm:pt-16">
+        <div className="flex flex-col gap-3">
+          <p className="pm-eyebrow text-ink-muted tabular" aria-hidden="true">
+            <span className="size-1.5 rounded-full bg-lime" />
+            {String(stepIndex + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
+          </p>
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="text-h2 font-semibold text-pretty text-ink outline-none"
+            className="text-h1 text-pretty text-ink outline-none"
           >
             {step.title}
           </h1>
           {step.description ? (
-            <p className="text-body-sm text-pretty text-ink-muted">{step.description}</p>
+            <p className="max-w-[56ch] text-body text-pretty text-ink-muted">{step.description}</p>
           ) : null}
         </div>
 
@@ -321,7 +325,7 @@ function Steps({
         </p>
       </main>
 
-      <div className="sticky bottom-0 border-t border-line bg-surface/95 backdrop-blur">
+      <div className="sticky bottom-0 border-t border-line bg-canvas/85 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70">
         <div className="mx-auto flex w-full max-w-[720px] items-center justify-between gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
           <p className="hidden text-caption text-ink-muted sm:block">
             Saved on this device. Nothing is public until you publish.
@@ -330,7 +334,7 @@ function Steps({
             {stepIndex > 0 ? (
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 size="lg"
                 onClick={() => goTo(stepIndex - 1)}
                 className="flex-1 sm:flex-none"
@@ -369,7 +373,7 @@ function Finished({ role, onEdit }: { role: OnboardingRole; onEdit: () => void }
       </span>
 
       <div className="flex flex-col gap-2">
-        <h1 className="text-h1 font-semibold text-pretty text-ink">{copy.title}</h1>
+        <h1 className="text-display text-balance text-ink">{copy.title}</h1>
         <p className="text-body text-pretty text-ink-muted">{copy.lead}</p>
       </div>
 
@@ -385,7 +389,7 @@ function Finished({ role, onEdit }: { role: OnboardingRole; onEdit: () => void }
       <div className="flex flex-col gap-2 sm:flex-row">
         <Link
           href="/home"
-          className="inline-flex min-h-12 items-center justify-center rounded-md bg-brand px-5 text-body font-medium text-white hover:bg-teal-500 focus-visible:focus-ring focus-visible:outline-none"
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 text-body font-medium text-white transition-colors duration-[var(--duration-fast)] hover:bg-teal-500 focus-visible:focus-ring-inverse focus-visible:outline-none"
         >
           Go to my home screen
         </Link>

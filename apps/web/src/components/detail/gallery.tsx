@@ -100,7 +100,12 @@ export function Gallery({
       <div
         className={cn(
           "grid gap-1.5 sm:gap-2",
-          images.length === 1 ? "grid-cols-1" : "grid-cols-2 lg:grid-cols-4",
+          // Columns follow the count so the big first photo never leaves a hole:
+          // 3 → one large + two stacked, 5 → one large + a 2×2.
+          images.length === 1 && "grid-cols-1",
+          images.length === 2 && "grid-cols-2",
+          (images.length === 3 || images.length === 4) && "grid-cols-2 lg:grid-cols-3",
+          images.length >= 5 && "grid-cols-2 lg:grid-cols-4",
         )}
       >
         {images.slice(0, 5).map((image, index) => (
@@ -111,7 +116,9 @@ export function Gallery({
             className={cn(
               "group relative overflow-hidden rounded-md bg-surface-muted focus-visible:focus-ring",
               "aspect-[4/3]",
-              index === 0 && images.length > 1 && "col-span-2 row-span-2 lg:aspect-auto",
+              index === 0 && images.length > 2 && "col-span-2 row-span-2 lg:aspect-auto",
+              // With four, the last one closes the row under the large photo.
+              images.length === 4 && index === 3 && "lg:col-span-3 lg:aspect-[16/5]",
             )}
             aria-label={`Photo ${index + 1} of ${images.length}: ${image.alt}`}
           >

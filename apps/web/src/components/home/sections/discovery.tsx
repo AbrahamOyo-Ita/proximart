@@ -19,7 +19,7 @@ import {
 } from "../listing-grids";
 import { useListingActions } from "../use-listing-actions";
 
-const SKELETON_COUNT = 8;
+const SKELETON_COUNT = 6;
 
 /** Shared "See all" wording so every section points at its own tab. */
 function useSeeAll() {
@@ -27,12 +27,12 @@ function useSeeAll() {
   return navigate;
 }
 
-/** "Top professionals near you" — four columns on a wide screen, one on a phone. */
+/** "Top professionals near you" — three columns on a wide screen, one on a phone. */
 export function TopProfessionalsSection() {
   const citySlug = useUiStore((state) => state.citySlug);
   const professionals = useProfessionals({
     city_slug: citySlug,
-    limit: 8,
+    limit: 6,
     sort: "rating",
     cursor: null,
   });
@@ -71,7 +71,7 @@ export function TopProfessionalsSection() {
             <ListingGridSkeleton
               variant="professional"
               count={SKELETON_COUNT}
-              className="xl:grid-cols-4"
+             
             />
           }
           empty={
@@ -100,8 +100,8 @@ export function TopProfessionalsSection() {
 /** "Fresh in the marketplace" — new stock and used pieces, interleaved. */
 export function MarketplaceSection() {
   const citySlug = useUiStore((state) => state.citySlug);
-  const fresh = useProducts({ city_slug: citySlug, limit: 4, cursor: null, sort: "newest" });
-  const used = useUsedItems({ city_slug: citySlug, limit: 4, cursor: null, sort: "newest" });
+  const fresh = useProducts({ city_slug: citySlug, limit: 3, cursor: null, sort: "newest" });
+  const used = useUsedItems({ city_slug: citySlug, limit: 3, cursor: null, sort: "newest" });
   const { areaName } = useAreaLookup();
   const actions = useListingActions();
   const navigate = useSeeAll();
@@ -116,7 +116,7 @@ export function MarketplaceSection() {
       if (newItem) mixed.push(newItem);
       if (usedItem) mixed.push(usedItem);
     }
-    return mixed.slice(0, 8);
+    return mixed.slice(0, 6);
   }, [fresh.data, used.data]);
 
   const query = {
@@ -143,7 +143,7 @@ export function MarketplaceSection() {
           query={query}
           errorTitle="We could not load the marketplace"
           skeleton={
-            <ListingGridSkeleton variant="product" count={SKELETON_COUNT} className="xl:grid-cols-4" />
+            <ListingGridSkeleton variant="product" count={SKELETON_COUNT} />
           }
           empty={
             <EmptyState
@@ -165,7 +165,7 @@ export function MarketplaceSection() {
 /** "Gear to rent" — daily price and the deposit, side by side. */
 export function RentalsSection() {
   const citySlug = useUiStore((state) => state.citySlug);
-  const rentals = useRentals({ city_slug: citySlug, limit: 8, cursor: null, sort: "recommended" });
+  const rentals = useRentals({ city_slug: citySlug, limit: 6, cursor: null, sort: "recommended" });
   const { areaName } = useAreaLookup();
   const actions = useListingActions();
   const navigate = useSeeAll();
@@ -185,7 +185,7 @@ export function RentalsSection() {
         <SectionData
           query={rentals}
           errorTitle="We could not load rentals"
-          skeleton={<ListingGridSkeleton variant="rental" count={4} className="xl:grid-cols-4" />}
+          skeleton={<ListingGridSkeleton variant="rental" count={3} />}
           empty={
             <EmptyState
               size="sm"
@@ -206,7 +206,7 @@ export function RentalsSection() {
 /** "Spaces free this week" — the next free weekend, from the demo calendar. */
 export function SpacesSection() {
   const citySlug = useUiStore((state) => state.citySlug);
-  const spaces = useSpaces({ city_slug: citySlug, limit: 4, cursor: null, sort: "recommended" });
+  const spaces = useSpaces({ city_slug: citySlug, limit: 3, cursor: null, sort: "recommended" });
   const { areaName } = useAreaLookup();
   const navigate = useSeeAll();
 
@@ -225,7 +225,7 @@ export function SpacesSection() {
         <SectionData
           query={spaces}
           errorTitle="We could not load spaces"
-          skeleton={<ListingGridSkeleton variant="space" count={4} className="xl:grid-cols-4" />}
+          skeleton={<ListingGridSkeleton variant="space" count={3} />}
           empty={
             <EmptyState
               size="sm"
@@ -248,7 +248,7 @@ export function PlacesSection() {
   const citySlug = useUiStore((state) => state.citySlug);
   const places = usePlaces({
     city_slug: citySlug,
-    limit: 4,
+    limit: 3,
     cursor: null,
     sort: "rating",
     open_now: true,
@@ -271,7 +271,7 @@ export function PlacesSection() {
           query={places}
           errorTitle="We could not load places"
           skeleton={
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
               {Array.from({ length: 4 }).map((_, index) => (
                 <Skeleton key={index} className="h-64 rounded-lg" />
               ))}

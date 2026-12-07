@@ -1,11 +1,8 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import type { Metadata } from "next";
-import { HeroCarousel } from "@/components/hero/hero-carousel";
-import { HERO_SLIDES } from "@/components/hero/hero-slides";
-import { HeroSearchField } from "@/components/search/search-field";
+import { LandingHero } from "@/components/hero/landing-hero";
+import { StatsBand } from "@/components/home/sections/stats-band";
+import { WhySection } from "@/components/home/sections/why-section";
 import { HomeBrowse } from "@/components/home/home-browse";
-import { CitySwitcher } from "@/components/layout/city-switcher";
 import { parseFilters, parseTab } from "@/lib/home-params";
 
 export const metadata: Metadata = {
@@ -20,10 +17,6 @@ export const metadata: Metadata = {
  * A server shell that knows the URL: the tab and filters are parsed here, so the
  * first paint is the state the address bar describes — no spinner, no layout
  * shift, no hydration mismatch. Everything interactive below is a client island.
- *
- * The hero photographs are checked on disk. While they are missing the carousel
- * renders its designed placeholder instead of a broken `<img>`, and this one
- * check is all that has to change when the shoot lands.
  */
 export default async function HomePage({
   searchParams,
@@ -37,26 +30,11 @@ export default async function HomePage({
     else if (Array.isArray(value) && value[0]) query.set(key, value[0]);
   }
 
-  const heroImages = Object.fromEntries(
-    HERO_SLIDES.map((slide) => [
-      slide.id,
-      existsSync(path.join(process.cwd(), "public", slide.image.src)),
-    ]),
-  );
-
   return (
     <>
-      <HeroCarousel heroImages={heroImages} />
-
-      {/* Phones get the search directly under the hero, with the city switcher
-          beside it — the header drops the location control below `lg`. */}
-      <div className="pm-container flex items-center gap-2 pt-3 lg:hidden">
-        <CitySwitcher compact />
-        <div className="min-w-0 flex-1">
-          <HeroSearchField />
-        </div>
-      </div>
-
+      <LandingHero />
+      <StatsBand />
+      <WhySection />
       <HomeBrowse tab={parseTab(query.get("tab"))} filters={parseFilters(query)} />
     </>
   );

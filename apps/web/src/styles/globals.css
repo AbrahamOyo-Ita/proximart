@@ -78,38 +78,51 @@
   .pm-hero-glow {
     background-image: var(--hero-glow);
   }
-}
 
-/* --------------------------------------------------------------------------
-   Hero slide indicator
-   A 1.5px track that fills over one autoplay cycle. CSS (not JS) so pausing is
-   free: animation-play-state freezes exactly where the eye left it.
-   -------------------------------------------------------------------------- */
-@keyframes pm-hero-progress {
-  from {
-    transform: scaleX(0);
+  /*
+   * Editorial furniture for the public site.
+   *
+   * pm-grid-lines: a quiet 64px hairline grid drawn in the decorative border
+   * colour and faded out from the top, so it reads as paper, not as a chart.
+   * pm-eyebrow: the small tracked label that sits above a heading.
+   * pm-section: one vertical rhythm for every public section.
+   */
+  .pm-grid-lines {
+    background-image:
+      linear-gradient(to right, var(--border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 30%, transparent 75%);
   }
-  to {
-    transform: scaleX(1);
+
+  .pm-grid-lines-inverse {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, white 9%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, white 9%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 90% 80% at 30% 20%, black 20%, transparent 80%);
   }
-}
 
-.pm-hero-progress {
-  display: block;
-  height: 100%;
-  width: 100%;
-  transform-origin: left center;
-  background-color: var(--brand-teal);
-  animation-name: pm-hero-progress;
-  animation-duration: 6500ms;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
+  .pm-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .pm-hero-progress {
-    animation: none;
-    transform: scaleX(1);
+  .pm-section {
+    padding-block: 48px;
+  }
+
+  @media (min-width: 768px) {
+    .pm-section {
+      padding-block: 80px;
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 import type { Product, Store, StoreCategory, UsedItem, VerificationLevel } from "@proximart/shared";
 import { AREAS, CITIES } from "./geo";
-import { COVERS } from "../media";
+import { shopArt, storeArt } from "../media";
 import { DEMO_NOW, createIdFactory, createRng, daysFrom, slugify } from "../random";
 
 /**
@@ -1005,7 +1005,7 @@ function buildCatalog(): { stores: Store[]; products: Product[]; usedItems: Used
       city_id: city.id,
       area_id: area.id,
       logo_url: "",
-      cover_url: COVERS.stores[index % COVERS.stores.length] ?? COVERS.stores[0]!,
+      cover_url: storeArt(seed.category, index),
       rating: rng.rating(4, 4.9),
       review_count: rng.int(24, 260),
       product_count: productCount,
@@ -1023,7 +1023,7 @@ function buildCatalog(): { stores: Store[]; products: Product[]; usedItems: Used
   const products: Product[] = PRODUCT_SEEDS.map((seed, index) => {
     const store = stores.find((candidate) => candidate.name === seed.store);
     if (!store) throw new Error(`Unknown store ${seed.store}`);
-    const plate = COVERS.products[index % COVERS.products.length] ?? COVERS.products[0]!;
+    const plate = shopArt(seed.category, index, seed.name);
 
     return {
       id: nextId(),
@@ -1052,7 +1052,7 @@ function buildCatalog(): { stores: Store[]; products: Product[]; usedItems: Used
     const area = AREAS.find((candidate) => candidate.slug === seed.area);
     const city = CITIES.find((candidate) => candidate.slug === seed.city);
     if (!area || !city) throw new Error(`Unknown area for used item ${seed.title}`);
-    const plate = COVERS.products[(index + 2) % COVERS.products.length] ?? COVERS.products[0]!;
+    const plate = shopArt(seed.category, index + 1, seed.title);
 
     return {
       id: nextId(),

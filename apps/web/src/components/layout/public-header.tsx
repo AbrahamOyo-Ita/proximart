@@ -1,13 +1,19 @@
 "use client";
 
-import { Kbd, cn } from "@proximart/ui";
-import { Search as SearchIcon } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  cn,
+} from "@proximart/ui";
+import { ChevronRight, Menu, Search as SearchIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CartButton } from "@/components/cart/cart-button";
-import { CitySwitcher } from "./city-switcher";
 import { Logo } from "./logo";
 import { track } from "@/lib/analytics";
 
@@ -17,30 +23,44 @@ const SearchCommand = dynamic(
   { ssr: false },
 );
 
+const NAV = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/#services" },
+  { label: "About", href: "/#about" },
+  { label: "Help", href: "/help" },
+] as const;
+
 /**
- * Public header — the marketplace header, not a website menu.
+ * Public header.
  *
- * Brand, city, search and the two account actions. Nothing else: Home, About and
- * Services live in the footer, where they belong.
+ * Brand on the left, four plain destinations in the middle, account actions on
+ * the right — a website's header, because the public site is where people
+ * decide whether to trust us. Search and the cart stay as icon buttons so the
+ * marketplace is one tap away. Below `md` the links fold into a menu.
  *
- * On the home page the header starts transparent over the hero and gains a
- * surface, hairline and shadow-sm after 24px of scroll. Every other public page
- * starts in the solid state so text never floats over content.
+ * ⌘K / Ctrl+K opens search from anywhere on a public page.
  */
 export function PublicHeader({ className }: { className?: string }) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
+  const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen(true);
+        track({ name: "search_opened" });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const solid = scrolled || !isHome;
+  const openSearch = () => {
+    setSearchOpen(true);
+    track({ name: "search_opened" });
+  };
 
   return (
     <>
@@ -52,16 +72,12 @@ export function PublicHeader({ className }: { className?: string }) {
       </a>
 
       <header
-        data-solid={solid ? "true" : "false"}
         className={cn(
-          "sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-[var(--duration-base)] ease-out",
-          solid
-            ? "border-line bg-surface shadow-sm"
-            : "border-transparent bg-transparent",
+          "pm-print-hide sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-xl supports-[backdrop-filter]:bg-surface/75",
           className,
         )}
       >
-        <div className="pm-container flex h-[var(--header-height)] items-center gap-2 sm:gap-3">
+        <div className="pm-container grid h-[var(--header-height)] grid-cols-[auto_1fr_auto] items-center gap-3">
           <Link
             href="/"
             className="shrink-0 rounded-sm focus-visible:focus-ring focus-visible:outline-none"
@@ -70,42 +86,41 @@ export function PublicHeader({ className }: { className?: string }) {
             <Logo />
           </Link>
 
-          <div className="ml-1 hidden lg:block">
-            <CitySwitcher />
-          </div>
+          <nav aria-label="Main" className="hidden justify-self-center lg:block">
+            <ul className="flex items-center gap-1">
+              {NAV.map((item) => {
+                const current = item.href === pathname;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={current ? "page" : undefined}
+                      className={cn(
+                        "relative inline-flex h-11 items-center px-3 text-body-sm transition-colors duration-[var(--duration-fast)] focus-visible:focus-ring focus-visible:outline-none",
+                        current ? "font-medium text-ink" : "text-ink-muted hover:text-ink",
+                      )}
+                    >
+                      {item.label}
+                      {current ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-3 -bottom-[15px] h-0.5 rounded-full bg-ink"
+                        />
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <div className="col-start-3 flex items-center gap-1 sm:gap-1.5">
             <button
               type="button"
-              onClick={() => {
-                setSearchOpen(true);
-                track({ name: "search_opened" });
-              }}
-              onKeyDown={(event) => {
-                if (event.key.length === 1 && !event.metaKey && !event.ctrlKey) {
-                  event.preventDefault();
-                  setSearchOpen(true);
-                }
-              }}
-              className={cn(
-                "hidden h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-body-sm text-ink-muted md:flex",
-                "w-52 justify-start hover:border-line-strong lg:w-64",
-                "focus-visible:focus-ring focus-visible:outline-none",
-              )}
-            >
-              <SearchIcon aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-              <span className="flex-1 text-left">Search Proximart</span>
-              <Kbd>⌘K</Kbd>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSearchOpen(true);
-                track({ name: "search_opened" });
-              }}
+              onClick={openSearch}
               aria-label="Search Proximart"
-              className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none md:hidden"
+              title="Search (⌘K)"
+              className="flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none"
             >
               <SearchIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
             </button>
@@ -114,20 +129,46 @@ export function PublicHeader({ className }: { className?: string }) {
 
             <Link
               href="/sign-in"
-              className={cn(
-                "inline-flex h-10 items-center rounded-md px-3 text-body-sm font-medium text-ink sm:h-11 sm:text-body",
-                "hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none",
-              )}
+              className="hidden h-10 items-center whitespace-nowrap rounded-full border border-line-strong/40 px-4 text-body-sm font-medium text-ink transition-colors duration-[var(--duration-fast)] hover:border-ink focus-visible:focus-ring focus-visible:outline-none sm:inline-flex"
             >
               Sign in
             </Link>
 
             <Link
               href="/sign-up"
-              className="hidden h-11 items-center rounded-md bg-brand px-4 text-body font-medium text-white shadow-sm hover:bg-teal-500 focus-visible:focus-ring-inverse focus-visible:outline-none active:bg-brand-pressed lg:inline-flex"
+              className="group hidden h-10 items-center whitespace-nowrap gap-1 rounded-full bg-ink pr-3 pl-4 text-body-sm font-medium text-surface shadow-sm transition-colors duration-[var(--duration-fast)] hover:bg-brand focus-visible:focus-ring focus-visible:outline-none sm:inline-flex"
             >
-              Create account
+              Join now
+              <ChevronRight
+                aria-hidden="true"
+                className="size-4 transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5 motion-reduce:transform-none"
+                strokeWidth={2}
+              />
             </Link>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Open menu"
+                  className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-surface-muted focus-visible:focus-ring focus-visible:outline-none lg:hidden"
+                >
+                  <Menu aria-hidden="true" className="size-5" strokeWidth={1.75} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-60 rounded-xl p-1.5">
+                {NAV.map((item) => (
+                  <DropdownMenuItem key={item.href} onSelect={() => router.push(item.href)}>
+                    {item.label}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => router.push("/sign-in")}>Sign in</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => router.push("/sign-up")}>
+                  Join now — it is free
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>

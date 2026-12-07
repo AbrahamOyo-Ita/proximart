@@ -556,6 +556,7 @@ function FoundationsSection() {
                 { name: "shadow-none", className: "shadow-none" },
                 { name: "shadow-sm", className: "shadow-sm" },
                 { name: "shadow-md", className: "shadow-md" },
+                { name: "shadow-lg", className: "shadow-lg" },
               ].map((shadow) => (
                 <div key={shadow.name} className="flex flex-col items-center gap-1">
                   <span

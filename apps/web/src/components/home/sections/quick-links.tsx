@@ -38,13 +38,13 @@ const QUICK_TILES: {
   { label: "Short lets", icon: KeyRound, tab: "spaces", category: "short_let" },
 ];
 
-/** The eight things people come here to do, in one row of round tiles. */
+/** The eight things people come here to do, as one row of quiet hairline tiles. */
 export function QuickCategories() {
   const { navigate } = useHomeTab();
 
   return (
-    <section aria-label="Quick categories" className="pm-container pt-4 pb-2 md:pt-6">
-      <ul className="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-3 lg:grid-cols-8">
+    <section aria-label="Quick categories" className="pm-container pt-8 pb-2 md:pt-12">
+      <ul className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-4 lg:grid-cols-8">
         {QUICK_TILES.map((tile) => {
           const Icon = tile.icon;
           return (
@@ -52,12 +52,14 @@ export function QuickCategories() {
               <button
                 type="button"
                 onClick={() => navigate({ tab: tile.tab, filters: { category: tile.category } })}
-                className="group flex w-full flex-col items-center gap-2 rounded-md focus-visible:focus-ring focus-visible:outline-none"
+                className="group flex h-24 w-full flex-col justify-between rounded-lg border border-line bg-surface p-3 text-left transition-[border-color,background-color] duration-[var(--duration-base)] hover:border-line-strong focus-visible:focus-ring focus-visible:outline-none"
               >
-                <span className="flex size-14 items-center justify-center rounded-full border border-line bg-surface text-brand shadow-sm transition-[transform,border-color,background-color] duration-[var(--duration-base)] group-hover:-translate-y-0.5 group-hover:border-teal-200 group-hover:bg-teal-50 motion-reduce:transform-none sm:size-16">
-                  <Icon aria-hidden="true" className="size-6 sm:size-7" strokeWidth={1.6} />
-                </span>
-                <span className="w-full truncate text-center text-caption font-medium text-ink">
+                <Icon
+                  aria-hidden="true"
+                  className="size-5 text-ink-muted transition-colors duration-[var(--duration-base)] group-hover:text-brand"
+                  strokeWidth={1.5}
+                />
+                <span className="w-full truncate text-body-sm font-medium text-ink">
                   {tile.label}
                 </span>
               </button>

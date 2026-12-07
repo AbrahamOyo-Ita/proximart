@@ -41,7 +41,7 @@ export function BottomNav() {
                   </span>
                   <span
                     className={cn(
-                      "text-[11px] font-medium",
+                      "text-caption font-medium",
                       active ? "text-brand" : "text-ink-muted",
                     )}
                   >
@@ -71,7 +71,7 @@ export function BottomNav() {
                 >
                   <Icon aria-hidden="true" className="size-5" strokeWidth={active ? 2 : 1.75} />
                 </span>
-                <span className={cn("text-[11px]", active ? "font-semibold" : "font-medium")}>
+                <span className={cn("text-caption", active ? "font-semibold" : "font-medium")}>
                   {item.label}
                 </span>
               </Link>

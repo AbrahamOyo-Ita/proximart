@@ -1,6 +1,6 @@
 import type { Place, PlaceCategory } from "@proximart/shared";
 import { AREAS, CITIES } from "./geo";
-import { COVERS } from "../media";
+import { placeArt } from "../media";
 import { createIdFactory, createRng, slugify } from "../random";
 
 /** Forty nearby places: places you would actually send a visitor to. */
@@ -473,7 +473,7 @@ function buildPlaces(): Place[] {
     // Coordinates jitter around the city centre so map pins do not stack.
     const latitude = Number((city.latitude + rng.float(-0.035, 0.035)).toFixed(5));
     const longitude = Number((city.longitude + rng.float(-0.035, 0.035)).toFixed(5));
-    const plate = COVERS.places[index % COVERS.places.length] ?? COVERS.places[0]!;
+    const plate = placeArt(seed.category);
     const alwaysOpen = seed.opens === "00:00" && seed.closes === "23:59";
 
     return {

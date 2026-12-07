@@ -9,6 +9,7 @@ import { env } from "@/lib/env";
  * Fonts are self-hosted (OFL) and loaded through next/font/local, which
  * generates size-adjusted fallback metrics — so switching from the fallback to
  * Inter does not reflow a single line. No Google Fonts request at runtime.
+ * Inter is the only face: display sizes are the same family set tight.
  */
 const inter = localFont({
   src: "../fonts/inter-latin-wght-normal.woff2",
@@ -17,15 +18,6 @@ const inter = localFont({
   weight: "100 900",
   fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial"],
   adjustFontFallback: "Arial",
-});
-
-const bricolage = localFont({
-  src: "../fonts/bricolage-grotesque-latin-700-normal.woff2",
-  variable: "--font-bricolage",
-  display: "swap",
-  weight: "700",
-  fallback: ["Georgia", "Times New Roman", "serif"],
-  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -71,7 +63,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-NG" className={`${inter.variable} ${bricolage.variable}`}>
+    <html lang="en-NG" className={inter.variable}>
       <body className="min-h-dvh bg-canvas text-ink">
         <AppProviders>
           {children}

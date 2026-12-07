@@ -6,7 +6,7 @@ import type {
   VerificationLevel,
 } from "@proximart/shared";
 import { CITIES, AREAS } from "./geo";
-import { COVERS, imageAlt } from "../media";
+import { createPortraitPicker, imageAlt, workArt } from "../media";
 import { coordsForArea } from "@/lib/area-coords";
 import { DEMO_NOW, createIdFactory, createRng, daysFrom, slugify } from "../random";
 
@@ -595,6 +595,7 @@ function buildProfessionals(): Professional[] {
   const rng = createRng(20_261_106);
   const nextId = createIdFactory(9_001_337);
   const now = DEMO_NOW;
+  const portraitOf = createPortraitPicker();
 
   return SEEDS.map((seed, index) => {
     const area = AREAS.find((candidate) => candidate.slug === seed.area);
@@ -639,9 +640,8 @@ function buildProfessionals(): Professional[] {
       category: seed.category,
       city_id: city.id,
       area_id: area.id,
-      // Avatars are intentionally empty: the Avatar component renders a brand
-      // initials tile rather than a broken image or an unlicensed photo.
-      avatar_url: "",
+      // Illustrated portraits, never unlicensed photos; see media.ts.
+      avatar_url: portraitOf(seed.name),
       rating,
       review_count: reviewCount,
       jobs_completed: Math.round(reviewCount * rng.float(1.4, 2.6)),
@@ -658,7 +658,7 @@ function buildProfessionals(): Professional[] {
       services,
       // Detail-page trust: a portfolio, fixed-price packages, the week ahead and
       // the two percentages that tell you whether people come back.
-      portfolio: COVERS.services.map((url, position) => ({
+      portfolio: workArt(seed.category).map((url, position) => ({
         url,
         alt: imageAlt(position === 0 ? "Finished work" : "On the job", `${seed.name}, ${area.name}`),
         width: 1200,

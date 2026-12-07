@@ -32,13 +32,16 @@ test.describe("shell", () => {
     }
   });
 
-  test("public header has no Home, About or Services links", async ({ page }) => {
+  test("public header carries the site nav and both account actions", async ({ page }) => {
     await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const name of ["Home", "Services", "About", "Help"]) {
+      await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+    }
+    await expect(nav.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "page");
     const header = page.locator("header").first();
-    await expect(header.getByRole("link", { name: "Home" })).toHaveCount(0);
-    await expect(header.getByRole("link", { name: "About" })).toHaveCount(0);
-    await expect(header.getByRole("link", { name: "Services" })).toHaveCount(0);
     await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(header.getByRole("link", { name: /Join now/ })).toBeVisible();
   });
 
   test("every route responds and paints a landmark", async ({ page }) => {

@@ -88,35 +88,42 @@
   --color-info-ink: #143d8a;
 
   /* ---------------------------------------------------------------------
-     Typography — Inter for UI, Bricolage Grotesque 700 for display only
+     Typography — Inter for everything. Display sizes are set tight and
+     semibold: the timeless, editorial register (see docs/design-system.md).
      --------------------------------------------------------------------- */
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-inter), Georgia, serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Public hero only. 40px @360 -> 88px at 1440. */
+  --text-hero: clamp(2.5rem, 1.4rem + 4.9vw, 5.5rem);
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.045em;
+  --text-hero--font-weight: 600;
 
   --text-display: clamp(2.25rem, 1.35rem + 4vw, 3.5rem); /* 36px @360 -> 56px */
-  --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.02em;
-  --text-display--font-weight: 700;
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 600;
 
   --text-h1: clamp(1.75rem, 1.25rem + 2.2vw, 2.5rem); /* 28px @360 -> 40px */
-  --text-h1--line-height: 1.1;
-  --text-h1--letter-spacing: -0.02em;
-  --text-h1--font-weight: 700;
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h1--font-weight: 600;
 
   --text-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2rem); /* 24px @360 -> 32px */
-  --text-h2--line-height: 1.19;
-  --text-h2--letter-spacing: -0.01em;
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.03em;
   --text-h2--font-weight: 600;
 
   --text-h3: 1.5rem; /* 24 / 30 */
   --text-h3--line-height: 1.25;
-  --text-h3--letter-spacing: -0.01em;
+  --text-h3--letter-spacing: -0.022em;
   --text-h3--font-weight: 600;
 
   --text-title: 1.25rem; /* 20 / 28 */
   --text-title--line-height: 1.4;
-  --text-title--letter-spacing: -0.005em;
+  --text-title--letter-spacing: -0.015em;
   --text-title--font-weight: 600;
 
   --text-body-lg: 1.125rem; /* 18 / 28 */
@@ -147,9 +154,11 @@
   --radius-xl: 24px;
   --radius-2xl: 32px;
 
-  /* Shadows — only two, both very soft */
+  /* Shadows — two soft ones for surfaces, one lifted one for floating cards */
   --shadow-sm: 0 1px 2px 0 rgb(16 26 20 / 0.04), 0 1px 3px 0 rgb(16 26 20 / 0.06);
   --shadow-md: 0 4px 8px -2px rgb(16 26 20 / 0.06), 0 12px 24px -6px rgb(16 26 20 / 0.1);
+  /* Floating cards over a busy background (map popovers, hero search). */
+  --shadow-lg: 0 24px 48px -16px rgb(16 26 20 / 0.24), 0 2px 6px rgb(16 26 20 / 0.06);
   --shadow-none: 0 0 #0000;
 
   /* Motion */

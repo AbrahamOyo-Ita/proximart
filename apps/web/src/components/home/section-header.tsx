@@ -2,7 +2,7 @@
 
 import { EASE_OUT, cn, useReducedMotion } from "@proximart/ui";
 import { motion } from "motion/react";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 /**
  * Sections fade and rise 12px once, when they enter the viewport. The stagger
@@ -49,8 +49,8 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-end justify-between gap-3", className)}>
-      <div className="flex min-w-0 flex-col gap-1">
+    <div className={cn("flex items-end justify-between gap-4", className)}>
+      <div className="flex min-w-0 flex-col gap-1.5">
         <h2 id={headingId} className="text-h2 font-semibold text-balance text-ink">
           {title}
         </h2>
@@ -62,10 +62,16 @@ export function SectionHeader({
         <button
           type="button"
           onClick={onSeeAll}
-          className="inline-flex h-11 shrink-0 items-center gap-0.5 rounded-sm px-2 text-body-sm font-medium text-brand transition-colors duration-[var(--duration-fast)] hover:bg-teal-50 focus-visible:focus-ring focus-visible:outline-none"
+          className="group inline-flex h-11 shrink-0 items-center gap-1 rounded-full px-1 text-body-sm font-medium text-ink transition-colors duration-[var(--duration-fast)] hover:text-brand focus-visible:focus-ring focus-visible:outline-none"
         >
-          {seeAllLabel}
-          <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          <span className="underline decoration-line-strong/50 underline-offset-4 transition-colors group-hover:decoration-current">
+            {seeAllLabel}
+          </span>
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5 motion-reduce:transform-none"
+            strokeWidth={1.75}
+          />
         </button>
       ) : null}
     </div>

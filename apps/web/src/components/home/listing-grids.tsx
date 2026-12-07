@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Badge,
   PlaceCard,
   ProductCard,
   ProfessionalCard,
@@ -13,8 +12,8 @@ import type { Place, Product, Professional, RentalItem, Space, UsedItem } from "
 import { buildDemoHref } from "@/lib/routes";
 import { nextFreeWeekend } from "@/data";
 
-/** 1 / 2 / 3 / 4 columns at 360 / 640 / 1024 / 1280. */
-export const LISTING_GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+/** 1 / 2 / 3 columns at 360 / 640 / 1024 — three is the most a card can share a row with and still breathe. */
+export const LISTING_GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5";
 
 type CardActions = {
   savedIds: string[];
@@ -43,13 +42,7 @@ export function ProfessionalGrid({
             areaLabel={actions.areaName(professional.area_id)}
             onFavorite={actions.onFavorite}
             isFavorite={actions.savedIds.includes(professional.id)}
-            badge={
-              professional.id === newProviderId ? (
-                <Badge tone="lime" size="sm">
-                  New provider
-                </Badge>
-              ) : undefined
-            }
+            badge={professional.id === newProviderId ? "New provider" : undefined}
           />
         </li>
       ))}

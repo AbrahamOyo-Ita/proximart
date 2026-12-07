@@ -19,7 +19,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-brand text-white shadow-sm hover:bg-teal-500 focus-visible:focus-ring-inverse active:bg-brand-pressed",
+          "bg-brand text-white hover:bg-teal-500 focus-visible:focus-ring-inverse active:bg-brand-pressed",
         secondary: "bg-teal-50 text-brand hover:bg-teal-100 active:bg-teal-200",
         ghost: "bg-transparent text-ink hover:bg-surface-muted active:bg-line/60",
         outline:
@@ -29,9 +29,9 @@ const buttonVariants = cva(
         link: "bg-transparent px-0 text-brand underline-offset-4 hover:underline active:text-brand-pressed",
       },
       size: {
-        sm: "h-11 min-w-11 rounded-sm px-3 text-body-sm",
-        md: "h-12 min-w-12 rounded-md px-4 text-body",
-        lg: "h-14 min-w-14 rounded-md px-6 text-body-lg",
+        sm: "h-11 min-w-11 rounded-full px-4 text-body-sm",
+        md: "h-12 min-w-12 rounded-full px-5 text-body",
+        lg: "h-14 min-w-14 rounded-full px-7 text-body",
       },
       fullWidth: {
         true: "w-full",

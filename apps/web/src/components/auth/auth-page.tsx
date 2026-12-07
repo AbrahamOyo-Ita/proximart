@@ -7,7 +7,9 @@ import { AuthFlow } from "./auth-flow";
 
 /**
  * The full-page version of the flow, for people who arrive at /sign-in or
- * /sign-up directly. Same steps as the sheet — only the frame differs.
+ * /sign-up directly. Same steps as the sheet — only the frame differs. The
+ * step's own title is the page heading (see StepFrame), so this adds only a
+ * small eyebrow above it.
  */
 export function AuthPage({ mode, next }: { mode: "sign-up" | "sign-in"; next?: string | null }) {
   const router = useRouter();
@@ -19,17 +21,10 @@ export function AuthPage({ mode, next }: { mode: "sign-up" | "sign-in"; next?: s
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-h2 font-semibold text-pretty text-ink">
-          {mode === "sign-up" ? "Create your account" : "Welcome back"}
-        </h1>
-        <p className="text-body-sm text-pretty text-ink-muted">
-          {mode === "sign-up"
-            ? "One account for bookings, shopping, rentals and bills in Calabar and Uyo."
-            : "Sign in to pick up where you left off."}
-        </p>
-      </div>
-
+      <p className="pm-eyebrow text-ink-muted">
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-lime" />
+        {mode === "sign-up" ? "New account" : "Sign in"}
+      </p>
       <AuthFlow surface="page" mode={mode} next={next} onClose={() => router.push("/")} />
     </div>
   );

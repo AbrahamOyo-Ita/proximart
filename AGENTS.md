@@ -31,7 +31,7 @@ and the language is Nigerian English — direct, warm, never salesy.
 | UI state     | Zustand (`apps/web/src/stores`) — never server data                                    |
 | Forms        | React Hook Form + Zod (schemas from `packages/shared`)                                 |
 | Icons        | lucide-react, 1.75 stroke, 20px default                                                |
-| Fonts        | `next/font/local` — Inter (variable, UI) and Bricolage Grotesque 700 (display only)    |
+| Fonts        | `next/font/local` — Inter (variable) for UI and display, display set tight at 600      |
 | Data         | Mock repositories today; Supabase is the planned backend                               |
 | PWA          | Serwist service worker + web app manifest                                              |
 | Tests        | Vitest + Testing Library (unit), Playwright (E2E)                                      |

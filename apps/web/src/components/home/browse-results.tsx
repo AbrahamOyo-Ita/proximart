@@ -86,8 +86,7 @@ export function BrowseResults({ kind }: { kind: BrowseKind }) {
                   ? "place"
                   : "product"
         }
-        count={8}
-        className="xl:grid-cols-4"
+        count={6}
       />
     );
   }

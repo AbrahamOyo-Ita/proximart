@@ -6,7 +6,7 @@ import type {
   VerificationLevel,
 } from "@proximart/shared";
 import { AREAS, CITIES } from "./geo";
-import { COVERS } from "../media";
+import { rentalArt, spaceArt } from "../media";
 import { DEMO_NOW, createIdFactory, createRng, daysFrom, slugify } from "../random";
 
 /** Twenty-five rentals and twenty bookable spaces. */
@@ -711,7 +711,7 @@ function buildListings(): { rentals: RentalItem[]; spaces: Space[] } {
     const area = AREAS.find((candidate) => candidate.slug === seed.area);
     const city = CITIES.find((candidate) => candidate.slug === seed.city);
     if (!area || !city) throw new Error(`Unknown area for rental ${seed.name}`);
-    const plate = COVERS.rentals[index % COVERS.rentals.length] ?? COVERS.rentals[0]!;
+    const plate = rentalArt(seed.category);
 
     return {
       id: nextId(),
@@ -742,7 +742,7 @@ function buildListings(): { rentals: RentalItem[]; spaces: Space[] } {
     const area = AREAS.find((candidate) => candidate.slug === seed.area);
     const city = CITIES.find((candidate) => candidate.slug === seed.city);
     if (!area || !city) throw new Error(`Unknown area for space ${seed.name}`);
-    const plate = COVERS.spaces[index % COVERS.spaces.length] ?? COVERS.spaces[0]!;
+    const plate = spaceArt(seed.type);
 
     return {
       id: nextId(),

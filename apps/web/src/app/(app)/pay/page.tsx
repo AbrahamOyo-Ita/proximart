@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PayConsole } from "@/components/pay/pay-console";
 
 export const metadata: Metadata = {
@@ -17,7 +18,10 @@ export default function PayPage() {
           receipt you can share.
         </p>
       </header>
-      <PayConsole />
+      {/* PayConsole reads ?category= and ?network=, so it needs a Suspense boundary. */}
+      <Suspense>
+        <PayConsole />
+      </Suspense>
     </div>
   );
 }

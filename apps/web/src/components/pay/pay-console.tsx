@@ -29,6 +29,7 @@ import {
   XCircle,
   Zap,
 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   BILL_NETWORK_LABELS,
@@ -75,8 +76,14 @@ const NETWORKS: BillNetwork[] = ["mtn", "airtel", "glo", "9mobile"];
 export function PayConsole() {
   const online = useOnlineStatus();
   const [tab, setTab] = useState<"buy" | "history" | "people">("buy");
-  const [category, setCategory] = useState<Category>("airtime");
-  const [network, setNetwork] = useState<BillNetwork>("mtn");
+  // The home hero links here with ?category= and ?network=; anything else is ignored.
+  const search = useSearchParams();
+  const [category, setCategory] = useState<Category>(
+    () => CATEGORIES.find((entry) => entry.value === search.get("category"))?.value ?? "airtime",
+  );
+  const [network, setNetwork] = useState<BillNetwork>(
+    () => NETWORKS.find((entry) => entry === search.get("network")) ?? "mtn",
+  );
   const [phone, setPhone] = useState("");
   const [amountNaira, setAmountNaira] = useState("500");
   const [planId, setPlanId] = useState<string | null>(null);

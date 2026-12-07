@@ -37,7 +37,7 @@ export function TopBar() {
           >
             <MessageCircle aria-hidden="true" className="size-5" strokeWidth={1.75} />
             {unread > 0 ? (
-              <span className="absolute top-1.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-4 font-semibold text-ink">
+              <span className="absolute top-1.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-caption leading-4 font-semibold text-ink">
                 {unread > 9 ? "9+" : unread}
               </span>
             ) : null}

@@ -89,7 +89,7 @@ export function LeftRail() {
             className="size-4 shrink-0 text-brand"
             strokeWidth={1.75}
           />
-          <p className="text-[11px] leading-snug text-ink-muted">
+          <p className="text-caption leading-snug text-ink-muted">
             Pay inside Proximart to stay covered by the Resolution Centre.
           </p>
         </div>

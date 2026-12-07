@@ -1,16 +1,12 @@
 "use client";
 
-import { useReducedMotion } from "@proximart/ui";
-import { Quote, Sparkles } from "lucide-react";
-import Image from "next/image";
+import { EASE_OUT, useReducedMotion } from "@proximart/ui";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 /**
- * The calm half of the sign-up page.
- *
  * Three short quotes, plainly labelled as sample copy — we do not invent
- * customers. They rotate slowly, and stop rotating (all three at once) under
- * reduced motion so nothing moves without being asked to.
+ * customers.
  */
 export const SAMPLE_TESTIMONIALS = [
   {
@@ -33,6 +29,18 @@ export const SAMPLE_TESTIMONIALS = [
   },
 ] as const;
 
+const PROMISES = [
+  { number: "01", label: "Every provider checked" },
+  { number: "02", label: "Money held until it is done" },
+  { number: "03", label: "A person reads every dispute" },
+] as const;
+
+/**
+ * The calm half of the auth screens: one large statement, one quote at a time,
+ * three promises. Quotes rotate every 7s and stop under reduced motion, where
+ * the first one simply stays. White on brand teal is 10.36:1; muted lines are
+ * white at 72% (6.4:1).
+ */
 export function BrandPanel() {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
@@ -45,62 +53,46 @@ export function BrandPanel() {
     return () => window.clearInterval(timer);
   }, [reduceMotion]);
 
-  const shown = reduceMotion ? SAMPLE_TESTIMONIALS : [SAMPLE_TESTIMONIALS[index]!];
+  const quote = SAMPLE_TESTIMONIALS[index] ?? SAMPLE_TESTIMONIALS[0];
 
   return (
-    <aside className="relative hidden flex-col justify-between overflow-hidden bg-teal-600 p-10 lg:flex">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-24 -right-16 size-72 rounded-full bg-lime-500/15" />
-        <div className="absolute -bottom-32 -left-24 size-96 rounded-full bg-lime-200/10" />
-      </div>
+    <aside className="relative isolate m-3 hidden flex-col justify-between overflow-hidden rounded-2xl bg-brand p-10 text-white lg:flex xl:p-14">
+      <div aria-hidden="true" className="pm-grid-lines-inverse absolute inset-0 -z-10" />
 
-      <div className="relative flex flex-col gap-6">
-        <p className="flex items-center gap-2 text-caption font-medium tracking-wide text-lime-200 uppercase">
-          <Sparkles aria-hidden="true" className="size-4" strokeWidth={2} />
-          Calabar &amp; Uyo
+      <div className="flex flex-col gap-6">
+        <p className="pm-eyebrow text-lime-200">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-lime" />
+          Calabar · Uyo
         </p>
-        <h2 className="max-w-[22ch] text-h1 font-semibold text-pretty text-white">
+        <h2 className="max-w-[16ch] text-display text-balance text-white">
           Trusted people, a short walk away.
         </h2>
-        <p className="max-w-[38ch] text-body text-white/80">
-          Book a professional, shop a store you can walk to, rent what you need for the weekend — and
-          pay in naira, on your terms.
-        </p>
       </div>
 
-      <figure className="relative overflow-hidden rounded-xl border border-white/15 bg-beige">
-        <Image
-          src="/images/hero-market.svg"
-          alt="A street market in Calabar: a stall with an awning, a vendor, a professional with tools and a delivery rider."
-          width={880}
-          height={720}
-          className="h-auto w-full"
-          priority={false}
-        />
-      </figure>
-
-      <div className="relative flex flex-col gap-3">
+      <figure className="flex flex-col gap-5 py-10">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-caption font-medium tracking-wide text-lime-200 uppercase">
-            What people say
-          </p>
-          <span className="rounded-full border border-white/25 px-2 py-0.5 text-caption text-white/70">
+          <span aria-hidden="true" className="h-px w-10 bg-lime-200" />
+          <span className="rounded-full border border-white/25 px-2.5 py-0.5 text-caption text-white/72">
             Sample copy
           </span>
         </div>
-
-        <ul className="flex flex-col gap-3">
-          {shown.map((item) => (
-            <li key={item.name} className="flex flex-col gap-2 rounded-lg bg-white/10 p-4">
-              <Quote aria-hidden="true" className="size-5 text-lime-200" strokeWidth={1.75} />
-              <blockquote className="text-body-sm text-pretty text-white">{item.quote}</blockquote>
-              <figcaption className="text-caption text-white/70">
-                {item.name} · {item.detail}
-              </figcaption>
-            </li>
-          ))}
-        </ul>
-
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={quote.name}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: reduceMotion ? 0 : 0.45, ease: EASE_OUT }}
+            className="flex min-h-[11rem] flex-col gap-4"
+          >
+            <blockquote className="max-w-[30ch] text-h3 font-medium text-pretty text-white">
+              “{quote.quote}”
+            </blockquote>
+            <figcaption className="text-body-sm text-white/72">
+              <span className="font-medium text-white">{quote.name}</span> · {quote.detail}
+            </figcaption>
+          </motion.div>
+        </AnimatePresence>
         {!reduceMotion ? (
           <div className="flex gap-1.5" aria-hidden="true">
             {SAMPLE_TESTIMONIALS.map((item, dotIndex) => (
@@ -108,14 +100,23 @@ export function BrandPanel() {
                 key={item.name}
                 className={
                   dotIndex === index
-                    ? "h-1 w-6 rounded-full bg-lime-200"
-                    : "h-1 w-2 rounded-full bg-white/35"
+                    ? "h-0.5 w-8 rounded-full bg-white transition-all duration-500"
+                    : "h-0.5 w-4 rounded-full bg-white/30 transition-all duration-500"
                 }
               />
             ))}
           </div>
         ) : null}
-      </div>
+      </figure>
+
+      <ul className="grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
+        {PROMISES.map((promise) => (
+          <li key={promise.number} className="flex flex-col gap-1.5">
+            <span className="text-caption text-lime-200 tabular">{promise.number}</span>
+            <span className="text-body-sm text-pretty text-white/85">{promise.label}</span>
+          </li>
+        ))}
+      </ul>
     </aside>
   );
 }

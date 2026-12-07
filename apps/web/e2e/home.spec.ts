@@ -4,47 +4,74 @@ import { expect, test } from "@playwright/test";
  * The home page's five promises, in the order the brief lists them.
  *
  * Browsers are not installed in this build environment, so these specs are
- * written to run in CI (`pnpm exec playwright install --with-deps`). They use
- * the page clock rather than sleeps: the carousel's 6.5s cycle is advanced
- * deterministically, which also keeps the suite fast.
+ * written to run in CI (`pnpm exec playwright install --with-deps`).
  */
 
 test.describe("home", () => {
-  test("hero advances on its own and pauses while hovered", async ({ page }) => {
+  test("the hero opens on professionals and the scene controls change it", async ({ page }) => {
     await page.goto("/");
-    const hero = page.getByRole("region", { name: /What you can do on Proximart/i });
-    await expect(hero).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Book trusted hands right around the corner/ }),
+    ).toBeVisible();
 
-    // Slide 1 is the server-rendered one.
-    await expect(hero.getByRole("group", { name: "1 of 6" })).toBeVisible();
-
-    await page.clock.install();
-    await page.clock.runFor(7_000);
-
-    // Hovering freezes the cycle: two more cycles must change nothing.
-    await hero.hover();
-    await page.clock.runFor(14_000);
-    await expect(hero.getByRole("group", { name: "1 of 6" })).toBeVisible();
-
-    // Leaving it lets the next slide through.
-    await page.mouse.move(0, 0);
-    await page.clock.runFor(7_000);
-    await expect(hero.getByRole("group", { name: "2 of 6" })).toBeVisible();
-
-    // The pause button stops autoplay entirely and says so.
-    await hero.getByRole("button", { name: /Pause slideshow/i }).click();
-    await expect(hero.getByRole("button", { name: /Resume slideshow/i })).toBeVisible();
+    await page.getByRole("button", { name: "Show Gear rentals" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Rent the gear, skip the price tag/ }),
+    ).toBeVisible();
+    // The search fields follow the scene.
+    await expect(page.getByRole("button", { name: /^Gear:/ })).toBeVisible();
   });
 
-  test("arrows change the slide", async ({ page }) => {
+  test("rotation pauses on request", async ({ page }) => {
     await page.goto("/");
-    const hero = page.getByRole("region", { name: /What you can do on Proximart/i });
+    await page.getByRole("button", { name: "Pause rotation" }).click();
+    await expect(page.getByRole("button", { name: "Resume rotation" })).toBeVisible();
+  });
 
-    await hero.getByRole("button", { name: "Next slide" }).click();
-    await expect(hero.getByRole("group", { name: "2 of 6" })).toBeVisible();
+  test("the search slides open and submits typed text", async ({ page }) => {
+    await page.goto("/");
+    const search = page.getByRole("search", { name: /Search professionals/i });
+    await search.getByRole("button", { name: "Search", exact: true }).click();
 
-    await hero.getByRole("button", { name: "Previous slide" }).click();
-    await expect(hero.getByRole("group", { name: "1 of 6" })).toBeVisible();
+    const input = search.getByRole("searchbox", { name: "Search Proximart" });
+    await expect(input).toBeFocused();
+    await input.fill("plumber");
+    await input.press("Enter");
+    await expect(page).toHaveURL(/\/search\?q=plumber/);
+  });
+
+  test("an empty search goes to the filtered listings", async ({ page }) => {
+    await page.goto("/");
+    const search = page.getByRole("search", { name: /Search professionals/i });
+    await search.getByRole("button", { name: /^Service:/ }).click();
+    await page.getByRole("menuitemradio", { name: "Plumber" }).click();
+    await search.getByRole("button", { name: "Search", exact: true }).click();
+    await search.getByRole("button", { name: /Show professionals/ }).click();
+    await expect(page).toHaveURL(/tab=services/);
+    await expect(page).toHaveURL(/category=plumber/);
+  });
+
+  test("map pins open their card without leaving the map", async ({ page }) => {
+    await page.goto("/");
+    const pins = page.getByRole("list", { name: /Top professionals in Calabar/ });
+    await expect(pins.getByRole("button").first()).toBeVisible();
+
+    // The first pin's card is open by default.
+    await expect(page.locator("#hero-map-card")).toBeVisible();
+
+    const second = pins.getByRole("button").nth(1);
+    const name = (await second.getAttribute("aria-label"))?.split(",")[0] ?? "";
+    await second.click();
+    await expect(second).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#hero-map-card")).toContainText(name);
+
+    // The card stays inside the map, below the headline.
+    const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+    const card = await page.locator("#hero-map-card").boundingBox();
+    expect(card && heading ? card.y : 0).toBeGreaterThan((heading?.y ?? 0) + (heading?.height ?? 0));
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#hero-map-card")).toHaveCount(0);
   });
 
   test("switching tab updates the URL and the panel", async ({ page }) => {

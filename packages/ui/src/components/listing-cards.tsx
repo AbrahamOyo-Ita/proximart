@@ -16,39 +16,64 @@ import {
   type Store,
   type UsedItem,
 } from "@proximart/shared";
-import { Heart, Home, ImageOff, MapPin, Package, Users } from "lucide-react";
+import { ArrowUpRight, Heart, ImageOff, MapPin, Package, Star, Truck, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { Avatar } from "./avatar";
-import { Badge, DemoBadge } from "./badge";
+import { initialsFrom } from "./avatar";
+import { DemoBadge } from "./badge";
 import { IntegrityScore } from "./integrity-score";
 import { PriceTag } from "./price-tag";
-import { RatingStars } from "./rating-stars";
 import { VerificationList } from "./verification-badge";
 import { useLinkRenderer } from "./link-provider";
 
+/*
+ * One card language for every listing:
+ *
+ *   a white card with an 8px inset, the picture in its own rounded frame,
+ *   white pills on the picture for status, a title and a place line, a short
+ *   row of facts, and the price against a quiet "View" pill at the bottom.
+ *
+ * The title link stretches over the whole card; real actions (save, add to
+ * cart, make an offer) sit above it in z-order and stay separate buttons.
+ */
+
 /* -------------------------------------------------------------------------- */
-/* Shared media                                                               */
+/* Shared pieces                                                              */
 /* -------------------------------------------------------------------------- */
+
+const shellClass =
+  "group relative flex h-full flex-col rounded-2xl bg-surface p-2 ring-1 ring-line transition-[box-shadow,transform] duration-[var(--duration-base)] ease-out hover:-translate-y-0.5 hover:shadow-lg focus-within:shadow-lg motion-reduce:transform-none";
+
+/** One link stretches across the card; anything else sits above it in z-order. */
+const stretchedLink = "after:absolute after:inset-0 after:rounded-2xl after:content-['']";
+
+const titleLink =
+  "rounded-sm text-ink transition-colors hover:text-brand focus-visible:focus-ring focus-visible:outline-none";
+
+const pillClass =
+  "inline-flex items-center gap-1.5 rounded-full bg-surface/95 px-2.5 py-1 text-caption font-medium text-ink shadow-sm backdrop-blur";
 
 function Media({
   src,
   alt,
   ratio,
-  className,
+  position = "object-center",
+  fallback,
   children,
 }: {
   src: string | null | undefined;
   alt: string;
   ratio: string;
-  className?: string;
+  position?: string;
+  /** What to draw when there is no picture; defaults to a quiet "No photo yet". */
+  fallback?: ReactNode;
   children?: ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
   const show = Boolean(src) && !failed;
 
   return (
-    <div className={cn("relative overflow-hidden bg-surface-muted", ratio, className)}>
+    <div className={cn("relative overflow-hidden rounded-xl bg-surface-muted", ratio)}>
       {show ? (
         <img
           src={src ?? ""}
@@ -56,17 +81,22 @@ function Media({
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
-          className="size-full object-cover transition-transform duration-[var(--duration-slow)] ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
+          className={cn(
+            "size-full object-cover transition-transform duration-[var(--duration-slow)] ease-out group-hover:scale-[1.04] motion-reduce:transform-none",
+            position,
+          )}
         />
       ) : (
-        <div
-          role="img"
-          aria-label={`${alt} — image unavailable`}
-          className="flex size-full flex-col items-center justify-center gap-1 bg-beige text-ink-muted"
-        >
-          <ImageOff aria-hidden="true" className="size-6" strokeWidth={1.5} />
-          <span className="text-caption">No photo yet</span>
-        </div>
+        (fallback ?? (
+          <div
+            role="img"
+            aria-label={`${alt} — image unavailable`}
+            className="flex size-full flex-col items-center justify-center gap-1 bg-beige text-ink-muted"
+          >
+            <ImageOff aria-hidden="true" className="size-6" strokeWidth={1.5} />
+            <span className="text-caption">No photo yet</span>
+          </div>
+        ))
       )}
       {children}
     </div>
@@ -76,37 +106,114 @@ function Media({
 function DemoFlag({ show }: { show?: boolean }) {
   if (!show) return null;
   return (
-    <span className="absolute top-2 left-2 z-10">
+    <span className="absolute bottom-2 left-2 z-10">
       <DemoBadge />
     </span>
   );
 }
 
-function CardShell({
-  children,
-  className,
-  interactive = true,
+function SaveButton({
+  saved,
+  label,
+  onClick,
 }: {
-  children: ReactNode;
-  className?: string;
-  interactive?: boolean;
+  saved: boolean;
+  label: string;
+  onClick: () => void;
 }) {
   return (
-    <article
-      className={cn(
-        "group relative flex flex-col",
-        interactive &&
-          "transition-[transform,box-shadow,border-color] duration-[var(--duration-base)] ease-out",
-        className,
-      )}
+    <button
+      type="button"
+      aria-label={saved ? "Remove from saved" : label}
+      aria-pressed={saved}
+      onClick={onClick}
+      className="absolute top-1 right-1 z-10 flex size-11 items-center justify-center rounded-full focus-visible:focus-ring focus-visible:outline-none"
     >
-      {children}
-    </article>
+      <span className="flex size-8 items-center justify-center rounded-full bg-surface/95 text-ink shadow-sm backdrop-blur transition-colors hover:text-danger">
+        <Heart
+          aria-hidden="true"
+          className={cn("size-4", saved && "fill-danger text-danger")}
+          strokeWidth={1.75}
+        />
+      </span>
+    </button>
   );
 }
 
-/** One link stretches across the card; anything else sits above it in z-order. */
-const stretchedLink = "after:absolute after:inset-0 after:content-['']";
+function PlaceLine({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex min-w-0 items-center gap-1 text-caption text-ink-muted">
+      <MapPin aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.75} />
+      <span className="truncate">{children}</span>
+    </p>
+  );
+}
+
+/** A short row of facts separated by hairlines. */
+function Facts({ items }: { items: ReactNode[] }) {
+  return (
+    <ul className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-caption text-ink-muted">
+      {items.map((item, index) => (
+        <li key={index} className="flex items-center gap-2.5">
+          {index > 0 ? <span aria-hidden="true" className="h-3 w-px bg-line" /> : null}
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Rating({ value, count }: { value: number; count?: number }) {
+  if (!count && value === 0) return <span>No reviews yet</span>;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Star aria-hidden="true" className="size-3.5 fill-ink text-ink" strokeWidth={0} />
+      <span className="font-medium text-ink tabular">{value.toFixed(1)}</span>
+      {count !== undefined ? <span className="tabular">({count})</span> : null}
+      <span className="sr-only">out of 5</span>
+    </span>
+  );
+}
+
+function Footer({
+  children,
+  cta,
+  action,
+}: {
+  children: ReactNode;
+  cta?: string;
+  /** A real button (add to cart, make an offer) shown instead of the View pill. */
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
+      <div className="min-w-0">{children}</div>
+      {action ?? (cta ? (
+        <span
+          aria-hidden="true"
+          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-line-strong/40 px-3 text-caption font-medium text-ink transition-colors group-hover:border-ink group-hover:bg-ink group-hover:text-surface"
+        >
+          {cta}
+          <ArrowUpRight className="size-3.5" strokeWidth={2} />
+        </span>
+      ) : null)}
+    </div>
+  );
+}
+
+function CardAction({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative z-10 inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-ink px-3.5 text-caption font-medium text-surface transition-colors hover:bg-brand focus-visible:focus-ring focus-visible:outline-none"
+    >
+      {children}
+    </button>
+  );
+}
+
+const bodyClass = "flex flex-1 flex-col gap-2.5 px-2 pt-3 pb-1.5";
 
 /* -------------------------------------------------------------------------- */
 /* Professional                                                               */
@@ -120,7 +227,7 @@ export type ProfessionalCardProps = {
   onFavorite?: (id: string) => void;
   isFavorite?: boolean;
   showDemoBadge?: boolean;
-  /** Small overlay label, e.g. "New provider". Rendered above the media area. */
+  /** Small status label on the picture, e.g. "New provider". */
   badge?: ReactNode;
   className?: string;
 };
@@ -138,95 +245,89 @@ export function ProfessionalCard({
 }: ProfessionalCardProps) {
   const Link = useLinkRenderer();
   const place = [areaLabel, cityLabel].filter(Boolean).join(", ");
+  const unit =
+    professional.price_unit === "fixed" || professional.price_unit === "job"
+      ? undefined
+      : professional.price_unit;
 
   return (
-    <CardShell
-      className={cn(
-        "overflow-hidden rounded-lg border border-line bg-surface shadow-sm focus-within:shadow-md hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md motion-reduce:transform-none",
-        className,
-      )}
-    >
-      <DemoFlag show={showDemoBadge && professional.is_demo} />
-      {badge ? (
-        <span className="absolute top-3 right-3 z-10">
-          <Badge tone="lime" size="sm">
-            {badge}
-          </Badge>
+    <article className={cn(shellClass, className)}>
+      <Media
+        src={professional.avatar_url}
+        alt=""
+        ratio="aspect-[4/3]"
+        position="object-[center_28%]"
+        fallback={
+          <div
+            aria-hidden="true"
+            className="flex size-full items-center justify-center bg-teal-50 text-h1 font-semibold text-brand"
+          >
+            {initialsFrom(professional.display_name)}
+          </div>
+        }
+      >
+        <div className="absolute top-2 left-2 flex flex-col items-start gap-1.5">
+          {badge ? <span className={pillClass}>{badge}</span> : null}
+        </div>
+        {onFavorite ? (
+          <SaveButton
+            saved={isFavorite}
+            label="Save professional"
+            onClick={() => onFavorite(professional.id)}
+          />
+        ) : null}
+        <span className={cn(pillClass, "absolute bottom-2 left-2")}>
+          <span
+            aria-hidden="true"
+            className={cn(
+              "size-1.5 rounded-full",
+              professional.is_available ? "bg-lime-500" : "bg-line-strong",
+            )}
+          />
+          {professional.is_available ? "Available this week" : "Booked this week"}
         </span>
-      ) : null}
-      <div className="flex items-start gap-3 p-4">
-        <Avatar
-          name={professional.display_name}
-          src={professional.avatar_url}
-          size="lg"
-          status={professional.is_available ? "online" : "offline"}
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="truncate text-title leading-snug font-semibold text-ink">
+        <DemoFlag show={showDemoBadge && professional.is_demo} />
+      </Media>
+
+      <div className={bodyClass}>
+        <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <h3 className="min-w-0 truncate text-title font-semibold">
               {Link({
                 href,
-                className: cn(
-                  "rounded-sm hover:text-brand focus-visible:focus-ring focus-visible:outline-none",
-                  stretchedLink,
-                ),
+                className: cn(titleLink, stretchedLink),
                 children: professional.display_name,
               })}
             </h3>
-            <VerificationList levels={professional.verification} max={3} />
+            <VerificationList levels={professional.verification} max={3} className="shrink-0" />
           </div>
-          <p className="mt-0.5 text-body-sm text-ink-muted">
+          <p className="truncate text-body-sm text-ink-muted">
             {PROFESSIONAL_CATEGORY_LABELS[professional.category]}
             {professional.business_name ? ` · ${professional.business_name}` : ""}
           </p>
-          <p className="mt-1 line-clamp-2 text-body-sm text-ink">{professional.headline}</p>
         </div>
-      </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line px-4 py-2.5">
-        <RatingStars value={professional.rating} count={professional.review_count} size="sm" />
-        <span className="inline-flex items-center gap-1 text-caption text-ink-muted">
-          <MapPin aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-          {place || "Calabar"}
-        </span>
-      </div>
+        <p className="line-clamp-2 text-body-sm text-pretty text-ink">{professional.headline}</p>
 
-      <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          <IntegrityScore score={professional.integrity_score} size="sm" compact />
-          <span className="text-caption text-ink-muted">
-            {professional.jobs_completed} jobs done
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <PriceTag
-            priceKobo={professional.starting_price_kobo}
-            from
-            unit={
-              professional.price_unit === "fixed" || professional.price_unit === "job"
-                ? undefined
-                : professional.price_unit
-            }
-            size="md"
+        <div className="flex items-center justify-between gap-3">
+          <Facts
+            items={[
+              <Rating key="rating" value={professional.rating} count={professional.review_count} />,
+              <span key="jobs" className="tabular">
+                {professional.jobs_completed} jobs
+              </span>,
+            ]}
           />
-          {onFavorite ? (
-            <button
-              type="button"
-              aria-label={isFavorite ? "Remove from saved" : "Save professional"}
-              aria-pressed={isFavorite}
-              onClick={() => onFavorite(professional.id)}
-              className="relative z-10 flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-danger"
-            >
-              <Heart
-                aria-hidden="true"
-                className={cn("size-5", isFavorite && "fill-danger text-danger")}
-                strokeWidth={1.75}
-              />
-            </button>
-          ) : null}
+          <IntegrityScore score={professional.integrity_score} size="sm" compact />
         </div>
+
+        <PlaceLine>{place || "Calabar"}</PlaceLine>
+
+        <Footer cta="View profile">
+          <PriceTag priceKobo={professional.starting_price_kobo} from unit={unit} size="md" />
+        </Footer>
       </div>
-    </CardShell>
+    </article>
   );
 }
 
@@ -266,96 +367,73 @@ export function ProductCard({
   // A used item has no store, no compare-at price and no stock counter; it is
   // always a single unit, so we normalise it once instead of branching in JSX.
   const compare = isUsed ? null : product.compare_at_price_kobo;
-  const storeName = isUsed ? product.seller_name : product.store_name;
+  const sellerName = isUsed ? product.seller_name : product.store_name;
   const title = isUsed ? product.title : product.name;
   const stock = isUsed ? 1 : product.stock;
   const rating = isUsed ? 0 : product.rating;
   const reviewCount = isUsed ? 0 : product.review_count;
-  const condition = isUsed ? null : product.condition;
+  const isDeal = !isUsed && product.condition === "new" && compare !== null && compare > price;
 
   return (
-    <CardShell
-      className={cn(
-        "overflow-hidden rounded-lg border border-line bg-surface shadow-sm focus-within:shadow-md hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md motion-reduce:transform-none",
-        className,
-      )}
-    >
-      <Media src={image?.url} alt={image?.alt ?? title} ratio="aspect-square">
-        <DemoFlag show={showDemoBadge && product.is_demo} />
-        <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
+    <article className={cn(shellClass, className)}>
+      <Media src={image?.url} alt={image?.alt ?? title} ratio="aspect-[4/3]">
+        <div className="absolute top-2 left-2 flex flex-col items-start gap-1.5">
           {isUsed ? (
-            <Badge tone="outline" size="sm">
-              {CONDITION_GRADE_LABELS[product.condition_grade]}
-            </Badge>
-          ) : condition === "new" && compare && compare > price ? (
-            <Badge tone="accent" size="sm">
-              Deal
-            </Badge>
+            <span className={pillClass}>{CONDITION_GRADE_LABELS[product.condition_grade]}</span>
+          ) : isDeal ? (
+            <span className={cn(pillClass, "bg-accent text-ink")}>Deal</span>
           ) : null}
           {mediaBadge}
         </div>
         {onFavorite ? (
-          <button
-            type="button"
-            aria-label={isFavorite ? "Remove from saved" : "Save item"}
-            aria-pressed={isFavorite}
-            onClick={() => onFavorite(product.id)}
-            className="absolute top-1.5 right-1.5 z-10 flex size-11 items-center justify-center rounded-full bg-surface/90 text-ink-muted shadow-sm backdrop-blur-[2px] hover:text-danger"
-          >
-            <Heart
-              aria-hidden="true"
-              className={cn("size-5", isFavorite && "fill-danger text-danger")}
-              strokeWidth={1.75}
-            />
-          </button>
+          <SaveButton saved={isFavorite} label="Save item" onClick={() => onFavorite(product.id)} />
         ) : null}
         {stock === 0 ? (
           <div className="absolute inset-0 flex items-center justify-center bg-surface/70">
-            <Badge tone="neutral" size="md">
-              Sold out
-            </Badge>
+            <span className={pillClass}>Sold out</span>
           </div>
         ) : null}
+        <DemoFlag show={showDemoBadge && product.is_demo} />
       </Media>
 
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <span className="truncate text-caption text-ink-muted">{storeName}</span>
-        <h3 className="line-clamp-2 text-body-sm leading-snug font-medium text-ink">
-          {Link({
-            href,
-            className: cn(
-              "rounded-sm hover:text-brand focus-visible:focus-ring focus-visible:outline-none",
-              stretchedLink,
-            ),
-            children: title,
-          })}
-        </h3>
-        <div className="mt-auto flex flex-col gap-1 pt-1">
-          <PriceTag priceKobo={price} compareAtKobo={compare} showDiscount size="md" />
-          <div className="flex items-center justify-between gap-2">
-            <RatingStars value={rating} count={reviewCount} size="sm" showValue={false} />
-            {isUsed && onMakeOffer ? (
-              <button
-                type="button"
-                onClick={() => onMakeOffer(product.id)}
-                className="relative z-10 flex h-9 items-center gap-1 rounded-sm px-2 text-caption font-medium text-brand hover:bg-teal-50"
-              >
-                Make an offer
-              </button>
-            ) : null}
-            {!isUsed && onAddToCart && stock > 0 ? (
-              <button
-                type="button"
-                onClick={() => onAddToCart(product.id)}
-                className="relative z-10 flex h-9 items-center gap-1 rounded-sm px-2 text-caption font-medium text-brand hover:bg-teal-50"
-              >
-                Add to cart
-              </button>
-            ) : null}
-          </div>
+      <div className={bodyClass}>
+        <div className="flex flex-col gap-1">
+          <h3 className="line-clamp-2 text-body font-semibold">
+            {Link({ href, className: cn(titleLink, stretchedLink), children: title })}
+          </h3>
+          <p className="truncate text-caption text-ink-muted">
+            {isUsed ? `Sold by ${sellerName}` : sellerName}
+          </p>
         </div>
+
+        <Facts
+          items={
+            isUsed
+              ? [
+                  STORE_CATEGORY_LABELS[product.category],
+                  product.negotiable ? "Negotiable" : "Fixed price",
+                ]
+              : [
+                  <Rating key="rating" value={rating} count={reviewCount} />,
+                  stock > 0 && stock <= 3 ? `Only ${stock} left` : "In stock",
+                ]
+          }
+        />
+
+        <Footer
+          cta="View"
+          action={
+            isUsed && onMakeOffer ? (
+              <CardAction onClick={() => onMakeOffer(product.id)}>Make an offer</CardAction>
+            ) : !isUsed && onAddToCart && stock > 0 ? (
+              <CardAction onClick={() => onAddToCart(product.id)}>Add to cart</CardAction>
+            ) : undefined
+          }
+        >
+          <PriceTag priceKobo={price} compareAtKobo={compare} showDiscount size="md" />
+        </Footer>
       </div>
-    </CardShell>
+    </article>
   );
 }
 
@@ -376,49 +454,34 @@ export function RentalCard({ rental, href, areaLabel, showDemoBadge, className }
   const image = rental.images[0];
 
   return (
-    <CardShell
-      className={cn(
-        "overflow-hidden rounded-lg border border-line bg-surface shadow-sm focus-within:shadow-md hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md motion-reduce:transform-none",
-        className,
-      )}
-    >
+    <article className={cn(shellClass, className)}>
       <Media src={image?.url} alt={image?.alt ?? rental.name} ratio="aspect-[4/3]">
-        <DemoFlag show={showDemoBadge && rental.is_demo} />
-        <span className="absolute bottom-2 left-2">
-          <Badge tone="solid" size="sm">
-            {RENTAL_CATEGORY_LABELS[rental.category]}
-          </Badge>
+        <span className={cn(pillClass, "absolute top-2 left-2")}>
+          {RENTAL_CATEGORY_LABELS[rental.category]}
         </span>
+        <DemoFlag show={showDemoBadge && rental.is_demo} />
       </Media>
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 text-body font-semibold text-ink">
-          {Link({
-            href,
-            className: cn(
-              "rounded-sm hover:text-brand focus-visible:focus-ring focus-visible:outline-none",
-              stretchedLink,
-            ),
-            children: rental.name,
-          })}
-        </h3>
-        <p className="text-caption text-ink-muted">
-          {rental.owner_name}
-          {areaLabel ? ` · ${areaLabel}` : ""}
-        </p>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-1">
-          <PriceTag priceKobo={rental.price_per_day_kobo} unit="day" size="lg" />
-          <RatingStars
-            value={rental.rating}
-            count={rental.review_count}
-            size="sm"
-            showValue={false}
-          />
+      <div className={bodyClass}>
+        <div className="flex flex-col gap-1">
+          <h3 className="line-clamp-2 text-body font-semibold">
+            {Link({ href, className: cn(titleLink, stretchedLink), children: rental.name })}
+          </h3>
+          <PlaceLine>
+            {rental.owner_name}
+            {areaLabel ? ` · ${areaLabel}` : ""}
+          </PlaceLine>
         </div>
-        <p className="text-caption text-ink-muted">
-          Refundable deposit {formatNaira(rental.deposit_kobo)}
-        </p>
+        <Facts
+          items={[
+            <Rating key="rating" value={rental.rating} count={rental.review_count} />,
+            `${formatNaira(rental.deposit_kobo)} deposit`,
+          ]}
+        />
+        <Footer cta="Rent">
+          <PriceTag priceKobo={rental.price_per_day_kobo} unit="day" size="md" />
+        </Footer>
       </div>
-    </CardShell>
+    </article>
   );
 }
 
@@ -448,55 +511,41 @@ export function SpaceCard({
   const image = space.images[0];
 
   return (
-    <CardShell
-      className={cn(
-        "overflow-hidden rounded-lg border border-line bg-surface shadow-sm focus-within:shadow-md hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md motion-reduce:transform-none",
-        className,
-      )}
-    >
+    <article className={cn(shellClass, className)}>
       <Media src={image?.url} alt={image?.alt ?? space.name} ratio="aspect-[4/3]">
-        <DemoFlag show={showDemoBadge && space.is_demo} />
-        <div className="absolute bottom-2 left-2 flex gap-1">
-          <Badge tone="solid" size="sm">
-            {SPACE_TYPE_LABELS[space.type]}
-          </Badge>
-          {space.instant_book ? (
-            <Badge tone="lime" size="sm">
-              Instant book
-            </Badge>
-          ) : null}
+        <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
+          <span className={pillClass}>{SPACE_TYPE_LABELS[space.type]}</span>
+          {space.instant_book ? <span className={cn(pillClass, "bg-lime-100")}>Instant book</span> : null}
         </div>
-      </Media>
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 text-body font-semibold text-ink">
-          {Link({
-            href,
-            className: cn(
-              "rounded-sm hover:text-brand focus-visible:focus-ring focus-visible:outline-none",
-              stretchedLink,
-            ),
-            children: space.name,
-          })}
-        </h3>
-        <p className="inline-flex items-center gap-1 text-caption text-ink-muted">
-          <Users aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-          Up to {space.capacity}
-          {areaLabel ? ` · ${areaLabel}` : ""}
-        </p>
         {availabilityLabel ? (
-          <p className="text-caption font-medium text-success-ink">{availabilityLabel}</p>
+          <span className={cn(pillClass, "absolute bottom-2 left-2")}>
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-lime-500" />
+            {availabilityLabel}
+          </span>
         ) : null}
-        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
-          <PriceTag priceKobo={space.price_kobo} unit={space.price_unit} size="lg" />
-          <RatingStars
-            value={space.rating}
-            count={space.review_count}
-            size="sm"
-            showValue={false}
-          />
+        <DemoFlag show={showDemoBadge && space.is_demo} />
+      </Media>
+      <div className={bodyClass}>
+        <div className="flex flex-col gap-1">
+          <h3 className="line-clamp-2 text-body font-semibold">
+            {Link({ href, className: cn(titleLink, stretchedLink), children: space.name })}
+          </h3>
+          {areaLabel ? <PlaceLine>{areaLabel}</PlaceLine> : null}
         </div>
+        <Facts
+          items={[
+            <span key="cap" className="inline-flex items-center gap-1">
+              <Users aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+              Up to {space.capacity}
+            </span>,
+            <Rating key="rating" value={space.rating} count={space.review_count} />,
+          ]}
+        />
+        <Footer cta="See dates">
+          <PriceTag priceKobo={space.price_kobo} unit={space.price_unit} size="md" />
+        </Footer>
       </div>
-    </CardShell>
+    </article>
   );
 }
 
@@ -515,54 +564,44 @@ export function PlaceCard({ place, href, showDemoBadge, className }: PlaceCardPr
   const Link = useLinkRenderer();
 
   return (
-    <CardShell
-      className={cn(
-        "overflow-hidden rounded-lg border border-line bg-surface shadow-sm focus-within:shadow-md hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md motion-reduce:transform-none",
-        className,
-      )}
-    >
-      <Media src={place.image_url} alt={place.name} ratio="aspect-[16/9]">
-        <DemoFlag show={showDemoBadge && place.is_demo} />
-        <span className="absolute top-2 right-2">
-          <Badge tone={place.is_open_now ? "lime" : "neutral"} size="sm" dot>
-            {place.is_open_now ? "Open now" : "Closed"}
-          </Badge>
-        </span>
-      </Media>
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-1 text-body font-semibold text-ink">
-            {href
-              ? Link({
-                  href,
-                  className: cn(
-                    "rounded-sm hover:text-brand focus-visible:focus-ring focus-visible:outline-none",
-                    stretchedLink,
-                  ),
-                  children: place.name,
-                })
-              : place.name}
-          </h3>
+    <article className={cn(shellClass, className)}>
+      <Media src={place.image_url} alt={place.name} ratio="aspect-[16/10]">
+        <span className={cn(pillClass, "absolute top-2 left-2")}>
           <span
-            className="text-caption text-ink-muted"
-            aria-label={`Price level ${place.price_level} of 4`}
-          >
-            {"₦".repeat(place.price_level)}
-          </span>
-        </div>
-        <p className="text-caption text-ink-muted">
-          {PLACE_CATEGORY_LABELS[place.category]} · {place.address}
-        </p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-          <RatingStars value={place.rating} count={place.review_count} size="sm" />
-          {place.opens_at && place.closes_at ? (
-            <span className="text-caption text-ink-muted">
-              {place.opens_at}–{place.closes_at}
+            aria-hidden="true"
+            className={cn("size-1.5 rounded-full", place.is_open_now ? "bg-lime-500" : "bg-line-strong")}
+          />
+          {place.is_open_now ? "Open now" : "Closed"}
+        </span>
+        <DemoFlag show={showDemoBadge && place.is_demo} />
+      </Media>
+      <div className={bodyClass}>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="line-clamp-1 text-body font-semibold">
+              {href
+                ? Link({ href, className: cn(titleLink, stretchedLink), children: place.name })
+                : place.name}
+            </h3>
+            <span
+              className="shrink-0 text-caption text-ink-muted"
+              aria-label={`Price level ${place.price_level} of 4`}
+            >
+              {"₦".repeat(place.price_level)}
             </span>
-          ) : null}
+          </div>
+          <PlaceLine>{place.address}</PlaceLine>
         </div>
+        <Facts
+          items={[
+            PLACE_CATEGORY_LABELS[place.category],
+            <Rating key="rating" value={place.rating} count={place.review_count} />,
+            ...(place.opens_at && place.closes_at ? [`${place.opens_at}–${place.closes_at}`] : []),
+          ]}
+        />
+        {href ? <Footer cta="Directions & hours">{null}</Footer> : null}
       </div>
-    </CardShell>
+    </article>
   );
 }
 
@@ -582,58 +621,42 @@ export function StoreCard({ store, href, areaLabel, showDemoBadge, className }: 
   const Link = useLinkRenderer();
 
   return (
-    <CardShell
-      className={cn(
-        "overflow-hidden rounded-lg border border-line bg-surface shadow-sm focus-within:shadow-md hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md motion-reduce:transform-none",
-        className,
-      )}
-    >
-      <Media src={store.cover_url} alt={`${store.name} storefront`} ratio="aspect-[16/9]">
+    <article className={cn(shellClass, className)}>
+      <Media src={store.cover_url} alt={`${store.name} storefront`} ratio="aspect-[16/10]">
+        <span className={cn(pillClass, "absolute top-2 left-2")}>
+          {STORE_CATEGORY_LABELS[store.category]}
+        </span>
         <DemoFlag show={showDemoBadge && store.is_demo} />
       </Media>
-      <div className="flex flex-1 flex-col gap-2 p-3">
-        <div className="flex items-start gap-2.5">
-          <Avatar
-            name={store.name}
-            src={store.logo_url}
-            size="md"
-            className="-mt-8 ring-4 ring-surface"
-          />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <h3 className="truncate text-body font-semibold text-ink">
-                {Link({
-                  href,
-                  className: cn(
-                    "rounded-sm hover:text-brand focus-visible:focus-ring focus-visible:outline-none",
-                    stretchedLink,
-                  ),
-                  children: store.name,
-                })}
-              </h3>
-            </div>
-            <p className="truncate text-caption text-ink-muted">
-              {STORE_CATEGORY_LABELS[store.category]}
-              {areaLabel ? ` · ${areaLabel}` : ""}
-            </p>
+      <div className={bodyClass}>
+        <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <h3 className="min-w-0 truncate text-body font-semibold">
+              {Link({ href, className: cn(titleLink, stretchedLink), children: store.name })}
+            </h3>
+            <VerificationList levels={store.verification} max={2} className="shrink-0" />
           </div>
+          {areaLabel ? <PlaceLine>{areaLabel}</PlaceLine> : null}
         </div>
-        <p className="line-clamp-2 text-body-sm text-ink">{store.tagline}</p>
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2">
-          <RatingStars value={store.rating} count={store.review_count} size="sm" />
-          <span className="inline-flex items-center gap-1 text-caption text-ink-muted">
-            <Package aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-            {store.product_count} items
+        <p className="line-clamp-2 text-body-sm text-pretty text-ink">{store.tagline}</p>
+        <Facts
+          items={[
+            <Rating key="rating" value={store.rating} count={store.review_count} />,
+            <span key="items" className="inline-flex items-center gap-1">
+              <Package aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+              {store.product_count} items
+            </span>,
+          ]}
+        />
+        <Footer cta="Visit store">
+          <span className="inline-flex items-center gap-1.5 text-body-sm font-medium text-ink">
+            <Truck aria-hidden="true" className="size-4 text-brand" strokeWidth={1.75} />
+            {store.delivery_fee_kobo === 0
+              ? "Free delivery"
+              : `Delivery ${formatNaira(store.delivery_fee_kobo)}`}
           </span>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 text-caption text-ink-muted">
-            <Home aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-            {store.delivery_fee_kobo === 0 ? "Free delivery" : "Delivery available"}
-          </span>
-          <VerificationList levels={store.verification} max={2} />
-        </div>
+        </Footer>
       </div>
-    </CardShell>
+    </article>
   );
 }

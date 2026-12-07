@@ -40,7 +40,7 @@ export function NotificationBell() {
             <Bell aria-hidden="true" className="size-5" strokeWidth={1.75} />
           )}
           {count > 0 ? (
-            <span className="absolute top-1.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-4 font-semibold text-ink">
+            <span className="absolute top-1.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-caption leading-4 font-semibold text-ink">
               {count > 9 ? "9+" : count}
             </span>
           ) : null}
@@ -116,7 +116,7 @@ export function NotificationBell() {
                         ) : null}
                       </span>
                       <span className="line-clamp-2 text-caption text-ink-muted">{item.body}</span>
-                      <span className="mt-0.5 text-[11px] text-ink-muted">
+                      <span className="mt-0.5 text-caption text-ink-muted">
                         {formatRelative(item.created_at)}
                       </span>
                     </span>

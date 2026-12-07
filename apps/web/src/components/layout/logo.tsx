@@ -1,7 +1,8 @@
 import { cn } from "@/lib/cn";
 
 /**
- * The wordmark: a lime "location pin + P" mark in a teal tile, with the name.
+ * The wordmark: a lime "location pin + P" mark in a teal tile, with the name
+ * set in one tone of ink — the mark carries the colour, the name stays quiet.
  * The mark is drawn as paths, not an icon-font glyph, so it stays sharp from
  * 24px to 200px and can be exported for the app icons from the same geometry.
  */
@@ -12,7 +13,7 @@ export function LogoMark({ className }: { className?: string }) {
       fill="none"
       role="img"
       aria-label="Proximart"
-      className={cn("size-9", className)}
+      className={cn("size-8", className)}
     >
       <rect width="40" height="40" rx="12" fill="var(--brand-teal)" />
       <path
@@ -35,11 +36,11 @@ export function Logo({
   showWordmark?: boolean;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn("inline-flex items-center gap-2", className)}>
       <LogoMark />
       {showWordmark ? (
-        <span className="text-title font-bold tracking-tight text-brand">
-          Proxi<span className="text-ink">mart</span>
+        <span className="text-[1.1875rem] leading-none font-semibold tracking-[-0.035em] text-ink">
+          Proximart
         </span>
       ) : null}
     </span>
