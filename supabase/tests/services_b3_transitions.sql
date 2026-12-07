@@ -34,8 +34,11 @@ values('b6000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000
  'b5000000-0000-4000-8000-000000000001','{}'::jsonb,
  tstzrange(now()-interval '2 days',now()-interval '1 day','[)'),
  'b2000000-0000-4000-8000-000000000001','pay_on_completion',10000,0,'b3-matrix-accept');
-insert into public.booking_reviews(booking_id,reviewer_id,rating)
-values('b6000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000001',5);
+insert into public.reviews(author_id,subject_user_id,direction,transaction_kind,booking_id,
+  professional_id,rating_overall,rating_quality,rating_communication,rating_punctuality,rating_value)
+values('b1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000002',
+  'customer_to_provider','booking','b6000000-0000-4000-8000-000000000001',
+  'b3000000-0000-4000-8000-000000000001',5,5,5,5,5);
 
 create function pg_temp.try_b3_transition(p_from public.booking_status,
   p_to public.booking_status,p_actor public.service_actor) returns boolean
@@ -60,12 +63,6 @@ begin
     work_completed_at=now()-interval '80 hours' where id='b6000000-0000-4000-8000-000000000001';
   update public.service_requests set status=v_request_status
     where id='b4000000-0000-4000-8000-000000000001';
-  delete from public.service_disputes where booking_id='b6000000-0000-4000-8000-000000000001';
-  if p_from='disputed' then
-    insert into public.service_disputes(booking_id,opened_by,reason,assigned_to)
-    values('b6000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000001',
-      'Matrix dispute reason','b1000000-0000-4000-8000-000000000003');
-  end if;
   v_user_id:=case p_actor when 'customer' then 'b1000000-0000-4000-8000-000000000001'
     when 'professional' then 'b1000000-0000-4000-8000-000000000002'
     when 'resolution' then 'b1000000-0000-4000-8000-000000000003' else '' end;
@@ -87,7 +84,12 @@ select ok(not has_table_privilege('authenticated','public.booking_events','DELET
 
 select ok(pg_temp.try_b3_transition(t.from_status,t.to_status,t.actor),
   'allowed: '||t.from_status::text||' -> '||t.to_status::text||' by '||t.actor::text)
-from public.booking_transitions t order by t.id;
+from public.booking_transitions t where t.to_status not in ('disputed','resolved') order by t.id;
+
+-- Case edges belong to the Resolution Centre (open_dispute, decide_dispute; see b5 tests).
+select ok(not pg_temp.try_b3_transition(t.from_status,t.to_status,t.actor),
+  'refused outside Resolution Centre: '||t.from_status::text||' -> '||t.to_status::text||' by '||t.actor::text)
+from public.booking_transitions t where t.to_status in ('disputed','resolved') order by t.id;
 
 with all_combinations as (
   select f.s as from_status,t.s as to_status,a.a as actor
@@ -125,37 +127,13 @@ update public.bookings set status='disputed',closed_at=null
 where id='b6000000-0000-4000-8000-000000000001';
 update public.service_requests set status='disputed'
 where id='b4000000-0000-4000-8000-000000000001';
-delete from public.service_disputes where booking_id='b6000000-0000-4000-8000-000000000001';
-insert into public.service_disputes(id,booking_id,opened_by,reason) values
-('b7000000-0000-4000-8000-000000000001','b6000000-0000-4000-8000-000000000001',
- 'b1000000-0000-4000-8000-000000000001','Customer disputes incomplete work');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000003',true);
-select ok(not app_private.can_access_case('b7000000-0000-4000-8000-000000000001'),
-  'unassigned Resolution Officer cannot access case');
 select throws_ok($$select public.booking_transition('b6000000-0000-4000-8000-000000000001',
   'resolved','Resolution test reason','{}'::jsonb)$$,
-  '42501','assigned case required','unassigned officer cannot resolve');
+  '22023','cases are opened and decided in the Resolution Centre',
+  'resolution officer cannot resolve a booking outside a case decision');
 reset role;
-set local role authenticated;
-select set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000004',true);
-select is(public.assign_service_dispute('b7000000-0000-4000-8000-000000000001',
-  'b1000000-0000-4000-8000-000000000003','Assign for matrix test'),
-  'b7000000-0000-4000-8000-000000000001'::uuid,'admin assigns case through audited RPC');
-reset role;
-set local role authenticated;
-select set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000003',true);
-select ok(app_private.can_access_case('b7000000-0000-4000-8000-000000000001'),
-  'assigned Resolution Officer can access case');
-select is((select count(*)::integer from public.read_service_dispute(
-  'b7000000-0000-4000-8000-000000000001','Read assigned matrix case')),1,
-  'assigned case read succeeds');
-select lives_ok($$select public.booking_transition('b6000000-0000-4000-8000-000000000001',
-  'resolved','Resolution test reason','{}'::jsonb)$$,'assigned officer resolves booking');
-reset role;
-select is((select count(*)::integer from public.audit_logs where action in
-  ('service_dispute.assign','service_dispute.read','booking.resolve')),4,
-  'case assignment, read, and resolution were audited');
 
 select * from finish();
 rollback;

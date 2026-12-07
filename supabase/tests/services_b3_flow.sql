@@ -50,7 +50,7 @@ select is((select count(*)::integer from pg_class c join pg_namespace n on n.oid
   'availability_exceptions','portfolio_items','service_requests','request_private','request_images',
   'request_invitations','request_transitions','request_events','subscription_entitlements',
   'quotations','quotation_items','quotation_transitions','quotation_events','bookings',
-  'booking_transitions','booking_events','service_disputes','booking_reviews') and c.relrowsecurity),25,
+  'booking_transitions','booking_events','disputes','reviews') and c.relrowsecurity),25,
   'every B3 table has RLS');
 select ok(not has_table_privilege('authenticated','public.quotations','INSERT'),'client cannot insert quote directly');
 select ok(not has_table_privilege('authenticated','public.bookings','INSERT'),'client cannot insert booking directly');

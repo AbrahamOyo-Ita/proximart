@@ -39,8 +39,8 @@ select ok(not has_table_privilege('authenticated','public.request_private','INSE
 select ok(not has_table_privilege('authenticated','public.request_invitations','INSERT'),'client cannot self-invite');
 select ok(not has_table_privilege('authenticated','public.quotation_items','INSERT'),'client cannot add money lines directly');
 select ok(not has_table_privilege('authenticated','public.subscription_entitlements','UPDATE'),'client cannot change quote limit');
-select ok(not has_table_privilege('authenticated','public.service_disputes','INSERT'),'client cannot invent case');
-select ok(not has_table_privilege('authenticated','public.booking_reviews','INSERT'),'client cannot forge review');
+select ok(not has_table_privilege('authenticated','public.disputes','INSERT'),'client cannot invent case');
+select ok(not has_table_privilege('authenticated','public.reviews','INSERT'),'client cannot forge review');
 select ok(not has_table_privilege('authenticated','public.professional_profiles','UPDATE'),'full profile update denied');
 select ok(not has_column_privilege('authenticated','public.professional_profiles','status','UPDATE'),'status update denied');
 select ok(not has_column_privilege('authenticated','public.professional_profiles','plan','UPDATE'),'plan update denied');
